@@ -1,0 +1,63 @@
+! Beacon, an original Q9 micro-adventure. Compile with inform6 -v3.
+Serial "261212";
+Release 1;
+Global location;
+Global score;
+Global moves;
+Global has_fuse;
+Global lit;
+Object Tower "Tower";
+Object Shore "Shore";
+Array line -> 82;
+Array words -> 34;
+
+[ Look;
+  if (location == Tower) {
+    print "^Inside the signal tower^";
+    print "A dark lamp faces the channel. Its fuse holder is empty. A stair leads down to the shore.^";
+  } else {
+    print "^On the shore^";
+    print "Waves break against the tower steps. A fishing boat is heading for the reef.^";
+    if (has_fuse == 0) print "A brass fuse glints between two stones.^";
+  }
+];
+
+[ Main verb;
+  location=Tower; line->0=80; words->0=8;
+  print "^BEACON^A Q9 micro-adventure^^";
+  print "Fog closes in. A boat sounds its horn twice. The signal lamp has gone out.^";
+  Look();
+  while (lit == 0) {
+    print "^> ";
+    @sread line words;
+    verb=256*words->2+words->3;
+    if (words->1 == 0) continue;
+    moves++;
+    if (verb=='quit' or 'q//') quit;
+    else if (verb=='look' or 'l//') Look();
+    else if (verb=='help') print "Try LOOK, DOWN, TAKE FUSE, UP, FIX LAMP, INVENTORY, SAVE, RESTORE or QUIT.^";
+    else if (verb=='save') {
+      @save ?saved;
+      print "Save failed.^"; continue;
+      .saved; print "Position ready.^";
+    }
+    else if (verb=='restore') {
+      @restore ?saved;
+      print "No matching save.^";
+    }
+    else if (verb=='inventory' or 'i//') {
+      if (has_fuse) print "You carry a brass fuse.^"; else print "Your hands are empty.^";
+    }
+    else if (verb=='down' or 'd//' && location==Tower) {location=Shore; Look();}
+    else if (verb=='up' or 'u//' && location==Shore) {location=Tower; Look();}
+    else if (verb=='take' or 'get' && location==Shore && has_fuse==0) {
+      has_fuse=1; score=1; print "You pocket the brass fuse.^";
+    }
+    else if (verb=='fix' or 'light' or 'insert' or 'use' && location==Tower) {
+      if (has_fuse==0) print "You need a fuse.^";
+      else {lit=1; score=2; print "The fuse clicks home. Light sweeps the reef. The boat turns to safety.^^Beacon restored in ",moves," moves.^";}
+    }
+    else print "That will not help here. Type HELP for commands.^";
+  }
+  quit;
+];
