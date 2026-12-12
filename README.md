@@ -36,6 +36,9 @@ Try `wcheck`, `wlayer`, `play`, `agi kq3` or `zmachine raakatu`.
 See the [AGI packaging guide](interpreters/agi/README.md) for details.
 
 Run `allgames` once after boot to launch each game in its own window.
+Each game keeps its own window open until its last path closes.
+The script uses `iniz -k w20` for the controls pane. Release it with
+`deiniz w20`. Use a matching build of Q9-OS and Q9-Tools with these commands.
 The full collection runs 18 games on /w2 through /w19. Type `gamestack`
 or press Alt-S to overlap the running windows. Alt-M restores the mosaic.
 Click a pane or use Ctrl-Left and Ctrl-Right to change focus. Alt-Enter

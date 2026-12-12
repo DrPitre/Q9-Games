@@ -38,7 +38,11 @@ with ZipFile(build/'pi400-sierra.zip') as archive:
         assert hashlib.sha256(archive.read(path)).hexdigest() == digest, path
     script = archive.read('CMDS/allgames')
     assert script.endswith(b'\r') and b'\n' not in script
+    assert {'CMDS/iniz', 'CMDS/deiniz'} <= index.keys()
+    assert script.startswith(b'iniz -k w20\r')
     jobs = re.findall(rb'(agi|zmachine) (\w+) <>>>/w(\d+) &\r', script)
+    for cmd, name, unit in jobs:
+        assert script.index(cmd+b' '+name+b' <>>>/w'+unit+b' &') < script.index(b'window /w'+unit+b' title ')
     assert [int(unit) for _, _, unit in jobs] == list(range(2,20))
     assert {'GAMES/'+name.decode()+('.agi' if cmd==b'agi' else '.z3') for cmd,name,_ in jobs} == {
         p for p in index if p.startswith('GAMES/')}

@@ -15,7 +15,7 @@ from install_tool import InstallSerial, console_progress, install, plan as os_pl
 
 def allgames(files):
     """Derive the Q9 procedure from this collection, ignoring stale build files."""
-    lines = ['window /w1 mosaic', 'window /w1 title Q9', 'window /w20 title Controls',
+    lines = ['iniz -k w20', 'window /w1 mosaic', 'window /w1 title Q9', 'window /w20 title Controls',
              'display 1b 71 00 0c <>/w20', 'echo Click a game <>/w20',
              'echo Alt-Enter zoom <>/w20', 'echo Ctrl-Left or Right <>/w20',
              'echo Alt-M overview <>/w20', 'echo Alt-F1 shell <>/w20']
@@ -24,9 +24,9 @@ def allgames(files):
         raise ValueError('The overview has space for 18 games')
     for unit, game in enumerate(games, 2):
         interpreter = {'.agi': 'agi', '.z3': 'zmachine'}[game.suffix]
-        lines += [f'window /w{unit} title {game.stem}',
-                  f'{interpreter} {game.stem} <>>>/w{unit} &']
-    lines.append('window /w1 select')
+        lines += [f'{interpreter} {game.stem} <>>>/w{unit} &',
+                  f'window /w{unit} title {game.stem}']
+    lines += ['window /w1 mosaic', 'window /w1 select']
     return ('\r'.join(lines)+'\r').encode('ascii')
 
 
