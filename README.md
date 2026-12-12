@@ -37,12 +37,44 @@ See the [AGI packaging guide](interpreters/agi/README.md) for details.
 
 Run `allgames` once after boot to launch each game in its own window.
 Each game keeps its own window open until its last path closes.
-The script uses `iniz -k w20` for the controls pane. Release it with
+After the six static game windows, each launch opens `/w` to reuse or
+create a numbered descriptor. These descriptors remain in `mdir` until
+reboot, even after a game exits. The full collection uses `iniz -k w` to allocate
+the controls pane last. Release it with
 `deiniz w20`. Use a matching build of Q9-OS and Q9-Tools with these commands.
 The full collection runs 18 games on /w2 through /w19. Type `gamestack`
 or press Alt-S to overlap the running windows. Alt-M restores the mosaic.
 Click a pane or use Ctrl-Left and Ctrl-Right to change focus. Alt-Enter
 toggles full screen and Alt-F1 returns focus to the shell.
+
+## WildBits themes
+
+The Pi 400 distribution reads nine WildBits color scripts from the pinned
+NitrOS-9 checkout (set NITROS9_ROOT) and installs them under /dd/scripts.
+Only the line ending changes to an OS-9 carriage return. The boot procedure
+remains /dd/startup. Run `/dd/scripts/countchocula` in the target window,
+then `display 0c` to clear it with the new background. WINMAN uses separate
+foreground and background text palettes and selects the WildBits text cursor for each theme.
+Older SD receivers need the receiver-only update below before installing
+the distribution.
+
+## Pyramid Solitaire 1.4
+
+Run `solitaire` or `solitaire <>>>/w4 &`. Click to start. Click the deck
+to deal three cards. Select two uncovered cards totaling 13, or a king
+on its own. The top waste card is also playable. Space or Enter starts
+or deals, `c` cancels a selection, `r` redeals and `q` or Escape quits.
+Run `solitaire demo` for an automatic round of moves.
+
+Build with `python3 build.py --solitaire` or include the command in the SD
+image with `python3 pi400.py --sierra --cgfx --walk --solitaire`. Use a
+Q9-OS build with canvas mouse support. The build reads pinned revisions
+from NITROS9_GAMES_ROOT (original C and card data), NITROS9_ROOT (Level 2
+standard fonts) and NITROS9_C_LIBS_ROOT (CGFX). No game data is vendored.
+
+Pyramid Solitaire is copyright 1989 Zack C. Sessions, ColorSystems.
+Keep the original notices intact and observe the noncommercial distribution
+terms. Run `solitaire -?` to read the original documentation and terms.
 
 ## Walk 1.2
 
@@ -52,7 +84,7 @@ Click the pane for keyboard control. Use `m` or `h` to walk, `t` to talk,
 key exits. Run `walk demo` for one automatic sequence.
 
 Build with the same CGFX checkout described below and a Q9-OS build with
-native I/O ABI 22. The SD receiver must accept SYS/walk.ike. Update an
+native I/O ABI 23. The SD receiver must accept SYS/walk.ike. Update an
 older receiver once with `python3 install.py --receiver-only /path/to/pi-build`.
 
 ```sh

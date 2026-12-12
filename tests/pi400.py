@@ -30,32 +30,48 @@ build = root/'build'
 index = json.loads((build/'pi400-sierra.json').read_text())
 with ZipFile(build/'pi400-sierra.zip') as archive:
     assert len(archive.namelist()) == len(index) == len(set(k.lower() for k in index))
+    from wildbits import THEMES, source
+    for path in index:
+        if path.startswith('SCRIPTS/'):
+            assert path.replace('SCRIPTS/', 'CMDS/') not in index
+            assert archive.read(path).endswith(b'\r') and b'\n' not in archive.read(path)
+        elif path.startswith('CMDS/'):
+            assert crc24(archive.read(path)) == CRC_RESIDUE, path
+    for name in THEMES:
+        script = archive.read('SCRIPTS/'+name)
+        assert script == source('level1/wildbits/scripts/'+name).rstrip(b'\r\n')+b'\r'
+        assert 'CMDS/'+name not in index and 'SYS/'+name not in index
     assert 'SYS/startup' not in index
-    assert {'startup', 'q9boot', 'q9pi400.img', 'CMDS/games', 'CMDS/wlayer',
+    assert {'startup', 'q9boot', 'q9pi400.img', 'SCRIPTS/games', 'SCRIPTS/wlayer',
             'CMDS/play', 'CMDS/q9demo', 'CMDS/zmachine', 'CMDS/agi',
             'GAMES/beacon.z3', 'GAMES/raakatu.z3', 'GAMES/dept.agi', 'GAMES/bayou.agi'} <= index.keys()
     for path, digest in index.items():
         assert hashlib.sha256(archive.read(path)).hexdigest() == digest, path
-    assert (b'echo cgfx ' in archive.read('CMDS/games')) == ('CMDS/cgfx' in index)
+    assert (b'echo cgfx ' in archive.read('SCRIPTS/games')) == ('CMDS/cgfx' in index)
     if 'CMDS/cgfx' in index:
         module = archive.read('CMDS/cgfx')
         assert crc24(module) == CRC_RESIDUE
         assert module == (build/'DD/CMDS/cgfx').read_bytes()
         assert not any(path.endswith(('.a', '.h', '.o')) for path in index)
-    assert ('CMDS/walk' in index) == ('SYS/walk.ike' in index) == (b'echo walk ' in archive.read('CMDS/games'))
+    assert ('CMDS/walk' in index) == ('SYS/walk.ike' in index) == (b'echo walk ' in archive.read('SCRIPTS/games'))
     if 'CMDS/walk' in index:
         from games.walk.upstream import HASHES
         assert index['SYS/walk.ike'] == HASHES['sys/walk.ike']
         assert crc24(archive.read('CMDS/walk')) == CRC_RESIDUE
         assert len(archive.read('SYS/walk.ike')) == 32*(2+512)
-    script = archive.read('CMDS/allgames')
+    assert ('CMDS/solitaire' in index) == (b'echo solitaire ' in archive.read('SCRIPTS/games'))
+    if 'CMDS/solitaire' in index:
+        game = archive.read('CMDS/solitaire')
+        assert game == (build/'DD/CMDS/solitaire').read_bytes() and crc24(game) == CRC_RESIDUE
+        assert b'Zack C. Sessions' in game and b'ColorSystems' in game and b'Begware' in game
+    script = archive.read('SCRIPTS/allgames')
     assert script.endswith(b'\r') and b'\n' not in script
     assert {'CMDS/iniz', 'CMDS/deiniz'} <= index.keys()
-    assert script.startswith(b'iniz -k w20\r')
-    jobs = re.findall(rb'(agi|zmachine) (\w+) <>>>/w(\d+) &\r', script)
-    for cmd, name, unit in jobs:
-        assert script.index(cmd+b' '+name+b' <>>>/w'+unit+b' &') < script.index(b'window /w'+unit+b' title ')
-    assert [int(unit) for _, _, unit in jobs] == list(range(2,20))
+    assert b'iniz -k w\rwindow /w20 title Controls\r' in script
+    jobs = re.findall(rb'(agi|zmachine) (\w+) <>>>/w(\d*) &\r', script)
+    for unit,(cmd,name,suffix) in enumerate(jobs,2):
+        assert suffix == (str(unit).encode() if unit <= 7 else b'')
+        assert script.index(cmd+b' '+name+b' <>>>/w'+suffix+b' &') < script.index(f'window /w{unit} title '.encode())
     assert {'GAMES/'+name.decode()+('.agi' if cmd==b'agi' else '.z3') for cmd,name,_ in jobs} == {
         p for p in index if p.startswith('GAMES/')}
     assert archive.read('startup').endswith(b'q9sh <>>>/t0 &\r')

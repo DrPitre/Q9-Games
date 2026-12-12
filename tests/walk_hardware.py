@@ -38,7 +38,8 @@ def test(link):
     command(link,'iniz -k w2')
     try:
         for unit in range(2,10):
-            reply = command(link, f'walk <>>>/w{unit} &', r'\+\d+')
+            device = f'/w{unit}' if unit <= 7 else '/w'
+            reply = command(link, f'walk <>>>{device} &', r'\+\d+')
             jobs.append(int(re.search(r'\+(\d+)', reply)[1]))
         check()
         while jobs:
