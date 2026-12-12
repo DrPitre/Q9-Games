@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import select
-import shutil
 import socket
 import subprocess
 import sys
@@ -16,8 +15,12 @@ server = os.getenv('Q9A_DRIVEWIRE_SERVER','drivewire-server')
 with tempfile.TemporaryDirectory() as tmp:
     dd = Path(tmp)/'DD'
     subprocess.run([sys.executable,kernel/'system_image.py',build,tmp],check=True)
-    shutil.copy(root/'build/DD/CMDS/zmachine', dd/'CMDS/zmachine')
-    shutil.copy(root/'games/beacon/beacon.z3',dd/'beacon.z3')
+    sys.path.insert(0,str(root))
+    from install import plan
+    for name, data in plan():
+        (dd/name).parent.mkdir(exist_ok=True)
+        (dd/name).write_bytes(data)
+    (dd/'CMDS/zmachine').chmod(0o755)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port = sock.getsockname()[1]
@@ -56,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         expect(b'On the shore','DOWN')
         expect(b'Position ready.', 'save')
         expect(b'q9$ ', '#quit')
-        expect(b'BEACON\r\n','zmachine /dd/beacon.z3')
+        expect(b'BEACON\r\n','zmachine /dd/GAMES/beacon.z3')
         expect(b'Position ready.', 'restore')
         expect(b'You pocket the brass fuse.', 'take fuse')
         expect(b'Inside the signal tower','up')
@@ -64,9 +67,8 @@ with tempfile.TemporaryDirectory() as tmp:
         expect(b'q9$ ')
         if 'RAAKATU_ROOT' in os.environ:
             src = Path(os.environ['RAAKATU_ROOT'])
-            shutil.copy(src/'raakatu.z3',dd/'CMDS/raakatu_z3')
             moves = (src/'full_playthrough.txt').read_text().split('Full command list\n')[1].splitlines()[2:]
-            expect(b'RAAKA-TU', 'zmachine /dd/CMDS/raakatu_z3')
+            expect(b'RAAKA-TU', 'zmachine raakatu')
             expect(b'> ')
             assert len(moves) == 100
             expect(b'dense damp dark jungle', 'north')

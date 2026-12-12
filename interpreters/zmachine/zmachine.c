@@ -19,7 +19,6 @@ static char *copy_name(const char *name)
 
 #define MOJOZORK_CUSTOM
 #include "vendor/mojozork.c"
-#include "beacon.h"
 
 static ZMachineState vm;
 static char save_name[32];
@@ -112,20 +111,15 @@ static unsigned word(const uint8 *p)
 
 static void loadStory(const char *path)
 {
-    size_t size = sizeof beacon;
-    FILE *f = NULL;
-    if (path) {
-        f = fopen(path, "rb");
-        if (!f) fail("cannot open %s", path);
-        if (fseek(f, 0, SEEK_END) || (size = ftell(f)) < 64 || size > 131072 || fseek(f, 0, SEEK_SET))
-            fail("invalid story size (expected 64 to 131072 bytes)");
-    }
+    FILE *f = fopen(path, "rb");
+    if (!f) fail("cannot open %s", path);
+    long size;
+    if (fseek(f, 0, SEEK_END) || (size = ftell(f)) < 64 || size > 131072 || fseek(f, 0, SEEK_SET))
+        fail("invalid story size (expected 64 to 131072 bytes)");
     uint8 *data = malloc(size);
     if (!data) fail("out of memory");
-    if (f) {
-        if (fread(data, 1, size, f) != size) fail("incomplete story");
-        fclose(f);
-    } else memcpy(data, beacon, size);
+    if (fread(data, 1, size, f) != (size_t)size) fail("incomplete story");
+    fclose(f);
     if (data[0] != 3) fail("expected a version 3 story (.z3), got version %u", (unsigned)data[0]);
     unsigned dyn = word(data+14), hi = word(data+4), dict = word(data+8);
     if (dyn < 64 || dyn > hi || hi >= size || word(data+6) < hi || word(data+6) >= size ||
@@ -241,7 +235,7 @@ static void opcode_restore(void) { doBranch(checkpoint(0)); }
 int main(int argc, char **argv)
 {
     if (argc > 2 || (argc == 2 && argv[1][0] == '-')) {
-        puts("Usage: zmachine [story.z3]");
+        puts("Usage: zmachine [name | path/to/story.z3]");
         puts("No file starts Beacon. Use #status or #quit at a prompt.");
         return argc > 2 ? 2 : 0;
     }
@@ -250,7 +244,17 @@ int main(int argc, char **argv)
     vm.writestr = text_out;
     vm.die = fail;
     random_seed = (uint32)time(NULL);
-    loadStory(argc == 2 ? argv[1] : NULL);
+    const char *path = argc == 2 ? argv[1] : "beacon";
+    char game[64];
+    if (!strchr(path, '/') && !strchr(path, '.') && strlen(path) <= 24) {
+#ifdef __Q9_ARM64__
+        snprintf(game, sizeof game, "/dd/GAMES/%s.z3", path);
+#else
+        snprintf(game, sizeof game, "GAMES/%s.z3", path);
+#endif
+        path = game;
+    }
+    loadStory(path);
     while (!vm.quit) {
         if (vm.pc < vm.story || vm.pc >= vm.story + vm.story_len) fail("invalid program counter");
         runInstruction();

@@ -5,20 +5,27 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from stories import DEFAULT, catalog, stage
 
 root = Path(__file__).resolve().parent
 os.chdir(root)
 args = argparse.ArgumentParser()
 args.add_argument('--host', action='store_true')
 args.add_argument('--sanitize', action='store_true')
+args.add_argument('--games', nargs='*', metavar='NAME',
+                  help='select stories, or none for just the interpreter')
+args.add_argument('--list', action='store_true', help='list available stories')
 opts = args.parse_args()
+if opts.list:
+    print(*DEFAULT, sep='\n')
+    for name, (_, version, serial) in catalog().items():
+        print(f'{name:20} release {version}, serial {serial.decode()}')
+    sys.exit(0)
 out = root / 'build'
 out.mkdir(exist_ok=True)
-story = Path('games/beacon/beacon.z3').read_bytes()
-(out/'beacon.h').write_text('static const unsigned char beacon[] = {' +
-                            ','.join(map(str,story)) + '};\n')
+names = opts.games if opts.games is not None else DEFAULT
 source = 'interpreters/zmachine/zmachine.c'
-flags = ['-std=gnu11','-O2','-Ibuild','-fwrapv']
+flags = ['-std=gnu11','-O2','-fwrapv']
 def run(*cmd):
     subprocess.run(cmd, check=True)
 
@@ -58,4 +65,5 @@ dest = out/'DD/CMDS/zmachine'
 dest.parent.mkdir(parents=True,exist_ok=True)
 dest.write_bytes(module)
 dest.chmod(0o755)
+stage(names)
 print(f'{dest}: {len(module)} bytes')

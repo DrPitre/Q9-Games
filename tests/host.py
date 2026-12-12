@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+if not (root/'build/DD/GAMES/beacon.z3').exists():
+    raise SystemExit('Build the default SD package first with python3 build.py')
 exe = root/'build/zmachine-host'
 os.environ['UBSAN_OPTIONS'] = 'halt_on_error=1'
 
@@ -18,9 +20,10 @@ def play(commands, story=None, expected=0):
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
+    (work/'GAMES').symlink_to(root/'build/DD/GAMES',target_is_directory=True)
     assert 'No matching save' in play('restore\n#quit\n')
     assert 'Tower' in play('#status\nDOWN\nsave\n#quit\n')
-    solved = play('restore\ntake fuse\nup\nfix lamp\n',root/'games/beacon/beacon.z3')
+    solved = play('restore\ntake fuse\nup\nfix lamp\n',root/'build/DD/GAMES/beacon.z3')
     assert 'Beacon restored in' in solved
     save, = work.glob('*.sav')
     save.write_bytes(save.read_bytes()[:-1])
@@ -32,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
     print('PASS Beacon, save/restore, truncated save and invalid headers')
     if 'RAAKATU_ROOT' in os.environ:
         src = Path(os.environ['RAAKATU_ROOT']).resolve()
-        story = src/'raakatu.z3'
+        story = root/'build/DD/GAMES/raakatu.z3'
         moves = (src/'full_playthrough.txt').read_text().split('Full command list\n')[1].splitlines()[2:]
         assert len(moves) == 100
         transcript = play('\n'.join(moves)+'\n', story)

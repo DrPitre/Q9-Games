@@ -1,0 +1,40 @@
+{
+  "beacon": {
+    "inform": "beacon/beacon.inf"
+  },
+  "raakatu": {
+    "repository": "DrPitre/raakatu",
+    "revision": "14f175c3d20ffad71fb960d989a25c7904e3fd7d",
+    "path": "raakatu.z3",
+    "sha256": "c9412202bbd99685e06e21436c2d103fca497d684ba14c3cff5c4792d7f9d544"
+  },
+  "infocom": {
+    "repository": "rlucente-retro/infocom-os9-port",
+    "revision": "8f3bc2b6f67a7897eb426783c52a6cf8cc6c729f",
+    "path": "masterpiece.csv",
+    "sha256": "80d03f98a8c777b5d46b4f07a3ccab4aa90c42798d999b1ae2ff23810c8828da",
+    "stories": {
+      "ballyhoo": "05e6558febc163cb6e6ea6fb0d2af3a9238fe8cb1360a9245c3e81ff01da0b44",
+      "cutthroats": "7b163a675a494a6373fc98742d02c11dc11d6e4178c3caeaadf6f250c90c5e1a",
+      "deadline": "df14b33428bff5057b6569427da5d9be3ccb92497b6d2d0ea7b1d3821739d629",
+      "enchanter": "bc9b99be980a1aa67c1aef89d4e5878f1f03edab62fe43ae23b2f7e2c41b1dc8",
+      "hollywoodhijinx": "39845a4c71ed6fd97be3fec337bc49545c8ac7ddd33547128a94bc53ae6c958f",
+      "infidel": "739570dd8c998a7e9bc9fd4e016139e2c5679e47d6feab2daeb1bca0bc0c23b7",
+      "leathergoddesses": "0528b5117c26b59e258542bbb7cf10910d9b3b260db9dc59dcde2e9028fbf901",
+      "moonmist": "fef340b8dbbdf86a699285806f99b3ae00dd8d44f0394de31811256ead69d539",
+      "planetfall": "fb6023561fd4a15aba5d921fc9213bacc2d99c513927a96aaa96e03ea86d9ca6",
+      "plunderedhearts": "3ca0810d1132de6fcd41ecb2c616f5f60c029ee1264e8757fcc274972af069b2",
+      "seastalker": "502e5c8e4cb82726ab61683f4d92afbb31f90fcb98b9b3dc3dbd4f97841c5582",
+      "sorcerer": "8f8522b06a97414d9f682a6c531cdf868b53518693429310a4089446b6012654",
+      "spellbreaker": "e274e4ea6da1224eeb1ad2050bf55c3998426b4de49daa2d04f0fccbd9f987ae",
+      "starcross": "50e595b07f563318a312b5dd05e7491e4d8bb5fe77786d0f09e909b7eaf846c3",
+      "stationfall": "55983c43da044e4b49206012c0fe536fbcd9aa1f291f60431d02b836e8cc9094",
+      "suspect": "cdfc32fc1512f2fa89410656d7015204e94efff8aeda93a0c60cbda6eedfc30b",
+      "wishbringer": "aced63a8dcaddc64119ce871ba0170fcdbfb07bf0fdb0eeec2b770f0b279fba1",
+      "witness": "f9114633540afa98c3bb97d1b07ffafd0c0aa20ce179d48aa7e5f46953e0904d",
+      "zork1": "158f1f63b1302591bbce30e1ec23b17909d2a66e39403ed14593a75280b1e7f9",
+      "zork2": "39e3a8bda879e9296ac05c8bdcdae12a1a6fb447a1ef531838e82cfa2db210ac",
+      "zork3": "62ced461c650265ea55b17e7f0e368724e0b43bf92af6f1a3d566e82c7608be2"
+    }
+  }
+}

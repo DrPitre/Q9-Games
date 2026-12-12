@@ -1,48 +1,81 @@
 # Q9-Games
 
 `zmachine` is a native ARM64 Q9 command for raw version 3 Z-machine stories.
-It includes **Beacon**, a short original adventure. Start it with `zmachine`,
-or supply a file such as `zmachine /dd/GAMES/raakatu.z3`. File extensions
-are optional. Type `#status` for the location and score, or `#quit` to exit
-even if a story has no quit command.
+Run `zmachine raakatu` to play Raaka-Tu or `zmachine` for Beacon, a short
+original adventure. Bare names resolve to `/dd/GAMES/<name>.z3`. Explicit
+paths such as `zmachine /dd/GAMES/raakatu.z3` also work. Type `#status`
+for location and score or `#quit` to exit.
 
-## Build
+## Build the SD package
 
 Use sibling checkouts of Q9-OS and Q9-Tools, or set `Q9_OS_ROOT` and
-`Q9_TOOLS_ROOT`. This port uses the Q9-OS Pi window branch for
-`Q9A_SS_WSIZE` and the ARM64 line bindings in
-[Q9-Tools PR 35](https://github.com/Q9-Forge/Q9-Tools/pull/35).
-Install Python 3, Clang with AArch64 support, ld.lld and llvm-nm.
-Override the tool paths with `Q9A_CC`, `Q9A_LD` and `LLVM_NM`.
+`Q9_TOOLS_ROOT`. Use the Pi window branch with the GAMES installer extension
+and the ARM64 line bindings in [Q9-Tools PR 35](https://github.com/Q9-Forge/Q9-Tools/pull/35).
+Install Python 3, Clang with AArch64 support, ld.lld and llvm-nm. Beacon
+also needs Inform 6. Override the tools with `Q9A_CC`, `Q9A_LD`, `LLVM_NM`
+and `INFORM6`.
 
 ```sh
 python3 build.py
+python3 install.py --dry-run
 ```
 
-Copy `build/DD/CMDS/zmachine` to `/dd/CMDS/zmachine` and story files
-to a directory of your choice. Keep the binary files intact.
+The default build stages the following files. Copy the contents of
+`build/DD` to the SD root, preserving directories, or use USB below.
+
+```text
+DD/
+  CMDS/zmachine
+  GAMES/beacon.z3
+  GAMES/raakatu.z3
+```
+
+The interpreter contains no story data. The build compiles Beacon from
+source and fetches Raaka-Tu from its pinned Git revision. Only the sources
+and [manifest](games/manifest.json) belong in Git. Build output is ignored.
+
+## Select stories
+
+```sh
+python3 build.py --list
+python3 build.py --games raakatu
+python3 build.py --games beacon raakatu zork1
+python3 build.py --games
+```
+
+Each selection replaces the previous package. The last example builds the
+interpreter alone. USB updates leave existing unselected games on the SD card.
+
+The [NitrOS-9 Mega recipe](https://github.com/nitros9project/nitros9/blob/bac9811b4e937f130d8aa30a2b8e453a3dcdc8fb/recipes/coco3/dw_mega/recipe.mak)
+references a [21-title catalog](https://github.com/rlucente-retro/infocom-os9-port/blob/8f3bc2b6f67a7897eb426783c52a6cf8cc6c729f/masterpiece.csv).
+These additional titles are opt-in. Select only stories you have rights to use.
+The package checks the catalog and each external story against pinned SHA-256
+values. It also checks the version, release and serial of catalog entries.
+
+For offline builds, `RAAKATU_ROOT` and `INFOCOM_ROOT` point to Git checkouts
+containing the corresponding pinned commits. `INFOCOM_STORY_DIR` supplies
+catalog files locally by their short names (for example, `zork1.z3`).
+The same integrity checks apply.
 
 ## USB install on a Pi 400
 
-Leave the Q9 serial shell at its prompt and release the port in the Mac
-terminal app. The installer uses the Q9-OS protocol 4 receiver. It sends
-only the command and optional story. It leaves startup and boot files
-alone and returns to the shell without rebooting.
+Leave the Q9 serial shell at its prompt and disconnect the Mac terminal app.
+Once per Pi, if the existing protocol 4 receiver only accepts commands,
+upgrade it from a Pi SD build containing GAMES support.
 
 ```sh
-python3 install.py --dry-run ../raakatu/raakatu.z3
-python3 install.py ../raakatu/raakatu.z3
+python3 install.py --receiver-only ../Q9-OS/kernel/kernel_arm64/build/pi400-windows
 ```
 
-The receiver only accepts simple command names under CMDS. The installer
-therefore stores the story as `/dd/CMDS/raakatu_z3`. The command to run is
+Once the serial shell returns, install the selected package.
 
 ```sh
-zmachine /dd/CMDS/raakatu_z3
+python3 install.py
 ```
 
-Omit the story argument to install only the interpreter with Beacon.
-Use `--port` to override USB port detection.
+Use `--port` to override USB detection. The receiver creates `/dd/GAMES`
+if needed and skips unchanged files. Neither command changes startup,
+replaces boot files or requests a reboot.
 
 ## Play and save
 
@@ -61,6 +94,8 @@ integrity but does not sandbox Z-code or implement every version 3 feature.
 
 ```sh
 export RAAKATU_ROOT=/path/to/raakatu
+python3 build.py
+python3 tests/package.py
 python3 build.py --host --sanitize
 python3 tests/host.py
 ```
@@ -79,7 +114,7 @@ python3 tests/qemu.py
 The guest test runs from a temporary disk share. Both tests exercise Beacon.
 Setting `RAAKATU_ROOT` adds the 100-command walkthrough in the
 [Raaka-Tu repository](https://github.com/DrPitre/raakatu) and checks
-for 50/50. No Raaka-Tu data is included here.
+for 50/50. Both tests read the staged stories. The host runner resolves bare names relative to its current GAMES directory.
 
 ## Sources
 
@@ -88,5 +123,4 @@ under the [zlib license](interpreters/zmachine/vendor/LICENSE.txt).
 The marked adaptation adds front-end hooks, uses byte-safe word copies,
 checks call-frame space and implements the seeded random sequence used
 by Frotz for Raaka-Tu. The Q9 front end handles terminal I/O, story loading
-and checkpoints. To rebuild the included story with Inform 6, run
-`inform6 -v3 games/beacon/beacon.inf games/beacon/beacon.z3` before building.
+and checkpoints.

@@ -1,8 +1,11 @@
-"""Send just the interpreter and an optional local story to a Pi running Q9."""
+"""Send the selected Q9-Games package to a Pi running Q9."""
 import argparse
 import os
 from pathlib import Path
 import re
+import json
+import hashlib
+from stories import GAMES, validate
 import sys
 
 root = Path(__file__).resolve().parent
@@ -12,29 +15,36 @@ from module_format import crc24, CRC_RESIDUE
 from install_tool import InstallSerial, usb_port, console_progress, install
 
 
-def plan(story):
-    module = (root/'build/DD/CMDS/zmachine').read_bytes()
+def plan(receiver=None):
+    if receiver:
+        command = 'usbinstall'
+        module = (receiver/'rootfs/DD/CMDS/usbinstall').read_bytes()
+    else:
+        command = 'zmachine'
+        module = (root/'build/DD/CMDS/zmachine').read_bytes()
     if not module or len(module) > 0x100000 or crc24(module) != CRC_RESIDUE:
-        raise ValueError('invalid module, run python3 build.py first')
-    files = [('CMDS/zmachine', module)]
-    if story:
-        # The Pi receiver allows only simple CMDS names without dots.
-        if not re.fullmatch('[a-zA-Z0-9_-]{1,21}', story.stem):
-            raise ValueError('use a short story name containing letters, digits, _ or -')
-        data = story.read_bytes()
-        if not 64 <= len(data) <= 131072 or data[0] != 3:
-            raise ValueError('expected a raw version 3 story')
-        files.append(('CMDS/' + story.stem.lower() + '_z3', data))
+        raise ValueError('invalid module: ' + command)
+    files = [('CMDS/' + command, module)]
+    if not receiver:
+        for name, digest in json.loads((root/'build/stories.json').read_text()).items():
+            if not re.fullmatch(r'[a-z0-9_-]{1,24}\.z3', name):
+                raise ValueError('invalid story filename: ' + name)
+            data = (GAMES/name).read_bytes()
+            validate(name[:-3], data)
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError('staged story changed: ' + name)
+            files.append(('GAMES/' + name, data))
     return files
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('story', nargs='?', type=Path)
+    parser.add_argument('--receiver-only', type=Path, metavar='PI_BUILD',
+                        help='install only the USB receiver from a Pi SD build')
     parser.add_argument('--port')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    files = plan(args.story)
+    files = plan(args.receiver_only)
     for name, data in files:
         print(f'/dd/{name} ({len(data)} bytes)')
     if not args.dry_run:
@@ -44,7 +54,8 @@ def main():
             install(link, files, progress=console_progress, hello_sent=True)
         finally:
             link.close()
-    print('Q9 command: zmachine' + (' /dd/' + files[1][0] if args.story else ''))
+    for path, _ in files[1:]:
+        print('Q9 command: zmachine ' + Path(path).stem)
 
 
 if __name__ == '__main__':
