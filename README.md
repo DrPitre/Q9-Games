@@ -1,5 +1,37 @@
 # Q9-Games
 
+## Pi 400 window demo
+
+Run `q9demo` from the HDMI shell or USB serial shell. It takes over all four
+HDMI windows for about a minute, clears them and returns to 80×24 on /term.
+Start from an idle desktop. Use `q9demo --trace` from serial for progress.
+
+The demo runs four game processes with scripted moves, overlaps the two
+AGI games with command output, shows each game full screen, then runs
+commands in four overlapping windows. It uses real Q9 commands including
+`procs`, `mdir`, `list` and `ident`. The camera effects, titles and soundtrack
+belong to the edited video.
+
+Build with the sibling Q9-OS and Q9-Tools trees and a Pi SD installation
+with WINMAN graphics, SS.Ready, window procedures and the game-aware USB
+receiver. Leave the USB serial shell at the prompt.
+
+```sh
+python3 build.py
+python3 build.py --agi
+python3 build.py --demo
+python3 install.py --demo
+```
+
+For automated checks also build both hosts with `python3 build.py --host --sanitize`
+and `python3 build.py --agi --host --sanitize`, then run `python3 tests/demo.py`.
+
+## Play individual games
+
+On the Pi 400 HDMI console, run `agi` for Bayou Crossing or `agi dept` for
+Adventure Department. See the
+[AGI guide](interpreters/agi/README.md) for controls, installation and packaging.
+
 `zmachine` is a native ARM64 Q9 command for raw version 3 Z-machine stories.
 Run `zmachine raakatu` to play Raaka-Tu or `zmachine` for Beacon, a short
 original adventure. Bare names resolve to `/dd/GAMES/<name>.z3`. Explicit

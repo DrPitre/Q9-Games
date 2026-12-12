@@ -136,6 +136,8 @@ static void loadStory(const char *path)
     initStory(path, data, size);
 }
 
+#include "../../demo/zmachine.h"
+
 static void opcode_read(void)
 {
     unsigned a = vm.operands[0], b = vm.operands[1], end = vm.header.staticmem_addr;
@@ -144,15 +146,19 @@ static void opcode_read(void)
     char input[257];
     for (;;) {
         flush_line(used, 0);
+        if (demo_story) {
+            if (!demo_read(input)) { vm.quit = 1; return; }
+        } else {
 #ifdef __Q9_ARM64__
-        u_int32 n = sizeof input - 1;
-        error_code e = _os_readln(0, input, &n);
-        if (e && e != 211) fail("input error %u", e);
-        if (!n || e) { vm.quit = 1; return; }
-        input[n] = 0;
+            u_int32 n = sizeof input - 1;
+            error_code e = _os_readln(0, input, &n);
+            if (e && e != 211) fail("input error %u", e);
+            if (!n || e) { vm.quit = 1; return; }
+            input[n] = 0;
 #else
-        if (!fgets(input, sizeof input, stdin)) { vm.quit = 1; return; }
+            if (!fgets(input, sizeof input, stdin)) { vm.quit = 1; return; }
 #endif
+        }
         columns = width();
         unsigned len = 0;
         while (input[len] && input[len] != 13 && input[len] != 10) {
@@ -234,6 +240,13 @@ static void opcode_restore(void) { doBranch(checkpoint(0)); }
 
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "--demo")) {
+        if (!strcmp(argv[2], "beacon")) demo_story = 1;
+        else if (!strcmp(argv[2], "raakatu")) demo_story = 2;
+        else return 2;
+        ++argv;
+        --argc;
+    }
     if (argc > 2 || (argc == 2 && argv[1][0] == '-')) {
         puts("Usage: zmachine [name | path/to/story.z3]");
         puts("No file starts Beacon. Use #status or #quit at a prompt.");
