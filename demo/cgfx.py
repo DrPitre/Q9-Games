@@ -1,0 +1,25 @@
+"""Build CGFX from an immutable nitros9-c-libs tree, never from working files."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+REVISION = '2c1ed7a7eac53b152a8efae079dbb8fd032b4b35'
+
+
+def build(out, kernel, tools, cc):
+    root = Path(__file__).resolve().parents[1]
+    default = root.parent.parent/'coco-shelf/nitros9-c-libs'
+    checkout = Path(os.environ.get('NITROS9_C_LIBS_ROOT', default))
+    dest = out/'cgfx'/REVISION
+    with tempfile.TemporaryDirectory() as tmp:
+        if not (checkout/'.git').exists():
+            raise SystemExit(f'Set NITROS9_C_LIBS_ROOT to a nitros9-c-libs checkout containing {REVISION}')
+        archive = subprocess.check_output([
+            'git', '-C', checkout, 'archive', REVISION, 'cgfx/portable',
+            'cgfx/q9', 'cgfx/include/cgfx.h', 'c3/cgfx_names.json'])
+        subprocess.run(['tar', '-x', '-C', tmp], input=archive, check=True)
+        subprocess.run(['make', '-s', '-C', Path(tmp)/'cgfx/q9', 'all',
+                        f'OUT={dest}', f'KERNEL={kernel}', f'TOOLS={tools}/arm64/include',
+                        f'Q9_CC={cc}'], check=True)
+    return dest

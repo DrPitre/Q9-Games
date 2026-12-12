@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
 from games.coco import lzw, picture
 from games.sierra import GAMES
-from install import plan
+from install import CRC_RESIDUE, crc24, plan
 
 # Little-endian 9-bit clear, A, B, AB, end. No game bytes in the fixtures.
 codes = [256, 65, 66, 258, 257]
@@ -36,6 +36,12 @@ with ZipFile(build/'pi400-sierra.zip') as archive:
             'GAMES/beacon.z3', 'GAMES/raakatu.z3', 'GAMES/dept.agi', 'GAMES/bayou.agi'} <= index.keys()
     for path, digest in index.items():
         assert hashlib.sha256(archive.read(path)).hexdigest() == digest, path
+    assert (b'echo cgfx ' in archive.read('CMDS/games')) == ('CMDS/cgfx' in index)
+    if 'CMDS/cgfx' in index:
+        module = archive.read('CMDS/cgfx')
+        assert crc24(module) == CRC_RESIDUE
+        assert module == (build/'DD/CMDS/cgfx').read_bytes()
+        assert not any(path.endswith(('.a', '.h', '.o')) for path in index)
     script = archive.read('CMDS/allgames')
     assert script.endswith(b'\r') and b'\n' not in script
     assert {'CMDS/iniz', 'CMDS/deiniz'} <= index.keys()

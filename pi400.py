@@ -9,7 +9,7 @@ import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from games import sierra
-from install import demo_plan, kernel, plan, root
+from install import CRC_RESIDUE, crc24, demo_plan, kernel, plan, root
 from install_tool import InstallSerial, console_progress, install, plan as os_plan, usb_port
 
 
@@ -30,7 +30,7 @@ def allgames(files):
     return ('\r'.join(lines)+'\r').encode('ascii')
 
 
-def assemble(build, include_sierra):
+def assemble(build, include_sierra, include_cgfx=False):
     files = os_plan(build)
     if [p for p, _ in files[-2:]] != ['q9boot', 'q9pi400.img']:
         raise ValueError('Expected an SD boot build')
@@ -46,6 +46,12 @@ def assemble(build, include_sierra):
     menu = ['Q9 for Pi 400', 'allgames   Launch each game in its own window', ' ', 'q9demo     Window and game demo',
             'wcheck     Text and graphics', 'wlayer     Graphics overlay',
             'w80        Return to 80 columns', 'play       Audio test', ' ']
+    if include_cgfx:
+        module = (root/'build/DD/CMDS/cgfx').read_bytes()
+        if not module or crc24(module) != CRC_RESIDUE:
+            raise ValueError('Invalid cgfx module')
+        files.append(('CMDS/cgfx', module))
+        menu.append('cgfx       Animated landscape')
     for ext, command in [('.z3', 'zmachine'), ('.agi', 'agi')]:
         names = sorted(Path(path).stem for path, _ in files if path.endswith(ext))
         menu.append('Run ' + command + ' followed by a name')
@@ -61,6 +67,7 @@ def assemble(build, include_sierra):
 
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cgfx', action='store_true', help='include the portable CGFX demo')
     parser.add_argument('--sierra', action='store_true', help='include the pinned Sierra catalog')
     parser.add_argument('--os-build', type=Path, help='use an existing Q9-OS Pi 400 SD build')
     parser.add_argument('--install', action='store_true', help='update an existing Q9 SD card over USB')
@@ -72,7 +79,9 @@ def run():
                        env=dict(os.environ, Q9A_BOARD='pi400', Q9A_BOOT_SOURCE='sd'))
     for flags in ([], ['--agi'] + (['--games', 'all'] if args.sierra else []), ['--demo']):
         subprocess.run([sys.executable, 'build.py', *flags], cwd=root, check=True)
-    files = assemble(build, args.sierra)
+    if args.cgfx:
+        subprocess.run([sys.executable, 'build.py', '--cgfx'], cwd=root, check=True)
+    files = assemble(build, args.sierra, args.cgfx)
     dest = root/'build'/('pi400-sierra.zip' if args.sierra else 'pi400.zip')
     with ZipFile(dest.with_suffix('.tmp'), 'w', ZIP_DEFLATED) as archive:
         for path, data in files:

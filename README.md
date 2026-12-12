@@ -44,6 +44,24 @@ or press Alt-S to overlap the running windows. Alt-M restores the mosaic.
 Click a pane or use Ctrl-Left and Ctrl-Right to change focus. Alt-Enter
 toggles full screen and Alt-F1 returns focus to the shell.
 
+## CGFX landscape
+
+Add `--cgfx` to the Pi 400 build to include an animated lake at sunset.
+The optional build reads the exact nitros9-c-libs commit specified in
+`demo/cgfx.py` using git archive. Set NITROS9_C_LIBS_ROOT to a checkout
+containing that commit. The default is next to the Q9 directory under
+`coco-shelf/nitros9-c-libs`. Only the linked command goes on the SD card.
+
+```sh
+python3 build.py --cgfx
+python3 pi400.py --sierra --cgfx
+```
+
+Run `cgfx` from the HDMI shell or `cgfx <>>>/w4 &` for a separate pane.
+The demo uses the Q9 CGFX library for window size, graphics mode, pixel
+uploads, line drawing, glyphs, palette animation and presentation. It
+returns to text after about 12 seconds.
+
 ## Pi 400 window demo
 
 Run `q9demo` from the HDMI shell or USB serial shell. It takes over all four

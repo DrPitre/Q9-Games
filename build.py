@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parent
 os.chdir(root)
 args = argparse.ArgumentParser()
 target = args.add_mutually_exclusive_group()
+target.add_argument('--cgfx', action='store_true', help='build the indexed CGFX landscape demo')
 target.add_argument('--demo', action='store_true', help='build the Pi window demo launcher')
 target.add_argument('--agi', action='store_true', help='build the AGI v2 interpreter and free games')
 args.add_argument('--host', action='store_true')
@@ -42,7 +43,12 @@ kernel = Path(os.getenv('Q9_OS_ROOT','../Q9-OS')).resolve()/'kernel/kernel_arm64
 command = 'agi' if opts.agi else 'zmachine'
 sources = ['interpreters/zmachine/zmachine.c']
 extra = []
-if opts.demo:
+if opts.cgfx:
+    if opts.host or opts.games is not None:
+        args.error('--cgfx builds the Q9 graphics demo only')
+    command = 'cgfx'
+    sources = ['demo/landscape.c']
+elif opts.demo:
     if opts.host or opts.games is not None:
         args.error('--demo builds the Q9 launcher only')
     command = 'q9demo'
@@ -85,6 +91,12 @@ flags += ['--target=aarch64-none-elf','-mcpu=cortex-a72','-ffreestanding','-fno-
           '-mgeneral-regs-only','-mstrict-align','-ffixed-x28','-D__Q9_ARM64__=1',
           f'-DQ9A_TOOL_NAME="{command}"','-I'+str(tools/'arm64/include'),
           '-I'+str(tools/'common/include'),'-I'+str(kernel)]
+libraries = []
+if opts.cgfx:
+    from demo.cgfx import build
+    cgfx = build(out, kernel, tools, cc)
+    extra += ['-I'+str(cgfx/'include'), '-Wall', '-Wextra', '-Werror']
+    libraries.append(cgfx/'libcgfx.a')
 name = out/(command+'-name.S')
 name.write_text(f'.section .rodata.module_name,"a"\n.global q9a_module_name\nq9a_module_name:\n.asciz "{command}"\n')
 objects = []
@@ -95,7 +107,7 @@ for i, path in enumerate([kernel/'programs/start.S', *sources, tools/'arm64/star
     objects.append(obj)
 elf = out/(command+'.elf')
 run(ld,'-m','aarch64elf','-static','--emit-relocs','--no-relax','-T',
-    kernel/'programs/shared_program.ld','-o',elf,*objects)
+    kernel/'programs/shared_program.ld','-o',elf,*objects,*libraries)
 symbols = subprocess.check_output([nm,'-n',elf],text=True).splitlines()
 offset = next(int(row.split()[0],16) for row in symbols if row.endswith(' q9a_module_name'))
 module = build_shared(elf.read_bytes(),offset,stack_size=65536 if opts.agi else 32768)
@@ -103,6 +115,6 @@ dest = out/'DD/CMDS'/command
 dest.parent.mkdir(parents=True,exist_ok=True)
 dest.write_bytes(module)
 dest.chmod(0o755)
-if not opts.agi and not opts.demo:
+if not opts.agi and not opts.demo and not opts.cgfx:
     stage(names)
 print(f'{dest}: {len(module)} bytes')
