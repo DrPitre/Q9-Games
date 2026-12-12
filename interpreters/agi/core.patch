@@ -25,9 +25,10 @@
 @@ -58 +59 @@
 -		int e2 = err << 1;
 +		int e2 = err * 2;
-@@ -76 +77 @@
+@@ -76 +77,2 @@
 -	if (!vis_enabled && !pri_enabled) return;
 +	if (startX>=160 || startY>=168 || (!vis_enabled && !pri_enabled)) return;
++	if (!vis_enabled && pri_color == pic_pri_get(startX, startY)) return;
 @@ -123,0 +125,6 @@
 +static uint8_t picture_byte(unsigned n, unsigned size, uint8_t *p) {
 +	if(n >= size) panic("Truncated picture");
@@ -217,6 +218,20 @@
 +		strcpy(inventory_msg_pos, "Nothing");
 --- a/commands/object_view.c
 +++ b/commands/object_view.c
+@@ -14,0 +15,6 @@
++static unsigned priority_base = 48;
++void set_pri_base(uint8_t base) {
++    if (base >= 168) panic("Bad priority base");
++    priority_base = base;
++}
++
+@@ -16,3 +22,3 @@
+-	uint8_t priority = y / 12 + 1;
+-	if (priority < 4)
+-		priority = 4;
++	if (y < priority_base) return 4;
++	unsigned band = (168 - priority_base) * 168 / 10;
++	unsigned priority = 5 + (y - priority_base) * 168 / band;
 @@ -216 +216 @@
 -							if (obj->end_of_loop_flag > -1) {
 +							if (obj->end_of_loop_flag != 255) {
@@ -296,3 +311,7 @@
 +extern void agi_stop_sound(void);
 @@ -49,0 +51 @@
 +    agi_stop_sound();
+--- a/actions.h
++++ b/actions.h
+@@ -4,0 +5 @@
++void set_pri_base(uint8_t base);

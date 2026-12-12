@@ -356,7 +356,8 @@ int main(int argc, char **argv)
     int gallery = demo_mode && !strcmp(argv[2], "dept");
     if (demo_mode && !gallery && strcmp(argv[2], "bayou"))
         panic("Unknown AGI demo");
-    test_mode = demo_mode || (argc > 1 && !strcmp(argv[1], "--test"));
+    int smoke = argc == 3 && !strcmp(argv[1], "--smoke");
+    test_mode = smoke || demo_mode || (argc > 1 && !strcmp(argv[1], "--test"));
     const char *game = argc > 1 + test_mode ? argv[1 + test_mode] : "bayou";
     char path[256];
     if (argc > 2 + test_mode || !game[0])
@@ -387,7 +388,7 @@ int main(int argc, char **argv)
         unsigned pause = 0;
         if (demo_mode) {
             if (cycle >= 6) pause = demo_key(cycle - 6, gallery);
-        } else if (test_mode) {
+        } else if (test_mode && !smoke) {
             if (cycle == 1) {
                 key('l');
                 key('o');
@@ -400,10 +401,10 @@ int main(int argc, char **argv)
                 key('[');
                 key('C');
             }
-        } else
+        } else if (!smoke)
             poll_keys();
         if (agi_logic_run_cycle(test_mode ? cycle * 50 : millis() - start)) {
-            if (test_mode && !demo_mode && cycle == 1 && !state.flags[FLAG_4_SAID_ACCEPTED_INPUT])
+            if (test_mode && !demo_mode && !smoke && cycle == 1 && !state.flags[FLAG_4_SAID_ACCEPTED_INPUT])
                 panic("Game did not recognize LOOK");
             agi_draw_all_active();
             present();

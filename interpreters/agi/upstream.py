@@ -16,6 +16,7 @@ def dispatch(text):
     tests = re.findall(r'TEST\((\w+), (\d+)\)', text)
     actions = re.findall(r'ACTION\("[^"]+", (\w+), (\d+)\)', text)
     assert len(actions) == 174 and len(tests) == 19, (len(actions), len(tests))
+    actions.append(('set_pri_base', '1'))  # 174 in AGI v3
     code = []
     for kind, table in [('test', tests), ('action', actions)]:
         is_test = kind == 'test'

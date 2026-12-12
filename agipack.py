@@ -29,7 +29,8 @@ def bundle(files):
 
 
 def coco_resources(files):
-    """Normalize CoCo volumes with two equal length fields to AGI v2."""
+    """Normalize CoCo volumes to AGI v2."""
+    from games.coco import expand
     result = dict(files)
     offsets = {}
     volumes = {}
@@ -45,19 +46,19 @@ def coco_resources(files):
             key = f'vol.{vol}'
             if entry not in offsets:
                 src = files.get(key, b'')
-                if off + 7 > len(src) or src[off:off+3] != bytes((18, 52, vol)):
+                if off + 7 > len(src) or src[off:off+2] != b"\x12\x34" or src[off+2] & 127 != vol:
                     raise ValueError(f'Invalid CoCo resource in {key} at {off}')
                 size = int.from_bytes(src[off+3:off+5], 'little')
-                if not size or off + 7 + size > len(src):
+                stored = int.from_bytes(src[off+5:off+7], 'little')
+                if not size or not stored or off + 7 + stored > len(src):
                     raise ValueError('Invalid CoCo resource length')
-                if src[off+3:off+5] != src[off+5:off+7]:
-                    raise ValueError('Compressed CoCo resources are unsupported')
+                data = expand(src[off+7:off+7+stored], size, name, src[off+2] & 128)
                 dest = volumes.setdefault(key, bytearray())
                 if len(dest) > 0xfffff:
                     raise ValueError('CoCo volume offset exceeds 20 bits')
                 offsets[entry] = (vol << 20) | len(dest)
-                dest.extend(src[off:off+5])
-                dest.extend(src[off+7:off+7+size])
+                dest.extend(bytes((18, 52, vol)) + src[off+3:off+5])
+                dest.extend(data)
             directory[i:i+3] = offsets[entry].to_bytes(3, 'big')
         result[name] = directory
     result.update(volumes)
@@ -76,7 +77,7 @@ def stage(name,files):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--coco', action='store_true', help='convert uncompressed CoCo volume headers')
+    parser.add_argument('--coco', action='store_true', help='convert CoCo volumes')
     parser.add_argument('name')
     parser.add_argument('directory',type=Path)
     args=parser.parse_args()

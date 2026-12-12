@@ -16,9 +16,20 @@ target.add_argument('--agi', action='store_true', help='build the AGI v2 interpr
 args.add_argument('--host', action='store_true')
 args.add_argument('--sanitize', action='store_true')
 args.add_argument('--games', nargs='*', metavar='NAME',
-                  help='select stories, or none for just the interpreter')
-args.add_argument('--list', action='store_true', help='list available stories')
+                  help='select titles, all (AGI), or none for just the interpreter')
+args.add_argument('--list', action='store_true', help='list available titles')
 opts = args.parse_args()
+if opts.agi:
+    from games import sierra
+    titles = ['bayou', 'dept', *sierra.GAMES]
+    if opts.list:
+        print(*titles, sep='\n')
+        sys.exit(0)
+    selected = ['bayou','dept'] if opts.games is None else list(dict.fromkeys(opts.games))
+    if selected == ['all']:
+        selected = titles
+    if set(selected) - set(titles):
+        args.error('unknown AGI game, see --agi --list')
 if opts.list:
     print(*DEFAULT, sep='\n')
     for name, (_, version, serial) in catalog().items():
@@ -37,14 +48,17 @@ if opts.demo:
     command = 'q9demo'
     sources = ['demo/q9demo.c']
 elif opts.agi:
-    if opts.games is not None:
-        args.error('--games selects Z-machine stories. Use agipack.py for AGI v2 data.')
     from agipack import stage as stage_agi
     from games.bayou.demo import resources
     from games.dept.game import resources as department
     from interpreters.agi.upstream import prepare
-    stage_agi('bayou', resources())
-    stage_agi('dept', department(out))
+    if 'bayou' in selected:
+        stage_agi('bayou', resources())
+    if 'dept' in selected:
+        stage_agi('dept', department(out))
+    pinned = [name for name in selected if name in sierra.GAMES]
+    if pinned:
+        sierra.stage(pinned)
     src, sources = prepare(out)
     sources += ['interpreters/agi/platform.c', 'interpreters/agi/resources.c', 'interpreters/agi/synth.c']
     extra = ['-I'+str(src), '-I'+str(kernel.parents[1]/'driver/video/pi400'),

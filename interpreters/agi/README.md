@@ -42,7 +42,7 @@ python3 install.py --agi mygame
 Run `agi mygame` to open /dd/GAMES/mygame.agi. Explicit paths work for
 packages and loose game directories, for example `agi /dd/GAMES/mygame`.
 Use lowercase filenames for loose files on case-sensitive filesystems.
-Copy packages over 1 MiB directly to GAMES on the mounted card.
+The updated Q9 receiver accepts AGI packages up to 2 MiB.
 Each component is limited to 0x110000 bytes.
 
 Q9AGI2 packages start with the eight bytes `Q9AGI2\r\n` and 22 little-endian
@@ -52,8 +52,32 @@ The loader seeks to individual resources as needed.
 
 ### CoCo volumes
 
-For user-supplied CoCo AGI files with seven-byte headers and matching
-compressed and uncompressed sizes, run the following from Q9-Games.
+The [Sierra manifest](../../games/sierra.json) pins a single commit of
+[nitros9-games](https://github.com/nitros9project/nitros9-games/tree/896d2cdb5a273f51cfc6fb9dfd0dc8032cee1f8e/sierra-ssc)
+and a SHA-256 for each normalized package. The builder reads an archive
+in memory and writes only finished packages to the ignored build directory.
+Set NITROS9_GAMES_ROOT to a checkout containing that commit for offline
+input. Local changes in the checkout are ignored.
+
+```sh
+python3 build.py --agi --list
+python3 build.py --agi --games kq1 kq2 kq3 kq4
+python3 build.py --agi --games all
+```
+
+| Q9 name | Game |
+| --- | --- |
+| bc | The Black Cauldron |
+| christmas86 | Christmas 1986 |
+| gr | Gold Rush! |
+| kq1 through kq4 | King's Quest I through IV |
+| lsl1 | Leisure Suit Larry |
+| mh1, mh2 | Manhunter 1 and 2 |
+| mg | Mixed-Up Mother Goose |
+| pq1 | Police Quest |
+| sq1, sq2 | Space Quest I and II |
+
+For local CoCo AGI files with seven-byte headers, use the following.
 
 ```sh
 python3 agipack.py --coco kq3 /path/to/kingsquest3
@@ -61,8 +85,11 @@ python3 install.py --agi kq3
 ```
 
 Run `agi kq3` on HDMI. The packer rebuilds volume offsets under the ignored
-build directory and leaves the source files intact. Compressed volumes are
-unsupported. No commercial resources are included.
+build directory and leaves the source files intact. The converter expands
+LZW and packed picture data. No commercial resources are tracked in Git.
+Use `agi --smoke kq4` for a 130-cycle startup check without keyboard input.
+This checks initialization and rendering. It does not test puzzle logic,
+all commands or game completion.
 
 ## Verification
 

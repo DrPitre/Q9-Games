@@ -1,5 +1,46 @@
 # Q9-Games
 
+## Pi 400 SD distribution
+
+With Q9-OS and Q9-Tools in sibling directories, run the following from
+Q9-Games. The commands below build a personal collection from pinned
+sources and verify its contents.
+
+```sh
+python3 pi400.py --sierra
+python3 build.py --agi --host --sanitize
+python3 tests/pi400.py
+```
+
+The output is `build/pi400-sierra.zip` with a SHA-256 index beside it.
+Omit `--sierra` for the smaller `build/pi400.zip`. Both include Q9, commands,
+fonts, cursor, window procedures, sound, the demo, both interpreters,
+Beacon, Raaka-Tu, Bayou Crossing and Adventure Department. Sierra titles
+are opt-in. Include only games you have rights to use. Keep the generated
+collection private unless you have redistribution rights.
+
+Extract the archive at the root of an existing Q9 Pi 400 FAT boot
+partition. Keep the Pi firmware and config.txt already on the card.
+The archive contains Q9 files only. Back up any custom startup before
+updating. The script runs at `/dd/startup` and loads assets from `/dd/SYS`.
+
+For live installation, leave the serial shell idle and run
+`python3 pi400.py --sierra --install`. A receiver that predates root
+startup or the 2 MiB AGI limit must first be updated with
+`python3 install.py --receiver-only ../Q9-OS/kernel/kernel_arm64/build/pi400-distro`
+after the first build. Use `--os-build PATH` with pi400.py to reuse an
+existing Pi SD build. USB checks file contents and skips unchanged files.
+
+At the Q9 prompt type `games` for available commands and short names.
+Try `wcheck`, `wlayer`, `play`, `agi kq3` or `zmachine raakatu`.
+See the [AGI packaging guide](interpreters/agi/README.md) for details.
+
+Run `allgames` once after boot to launch each game in its own window.
+The full collection runs 18 games on /w2 through /w19. Type `gamestack`
+or press Alt-S to overlap the running windows. Alt-M restores the mosaic.
+Click a pane or use Ctrl-Left and Ctrl-Right to change focus. Alt-Enter
+toggles full screen and Alt-F1 returns focus to the shell.
+
 ## Pi 400 window demo
 
 Run `q9demo` from the HDMI shell or USB serial shell. It takes over all four

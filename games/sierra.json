@@ -1,0 +1,62 @@
+{
+  "repository": "nitros9project/nitros9-games",
+  "revision": "896d2cdb5a273f51cfc6fb9dfd0dc8032cee1f8e",
+  "games": {
+    "bc": {
+      "path": "sierra-ssc/blackcauldron",
+      "sha256": "c1d2f0e253dbb7aa7b0b00f1d4f0b2f4a9cf475c8039514d8cb3ec41f06a728d"
+    },
+    "christmas86": {
+      "path": "sierra-ssc/christmas86",
+      "sha256": "840f51f221f9744feaf8f204d0e1765058ee85c9d82e2d48374eb3b08ea75a3f"
+    },
+    "gr": {
+      "path": "sierra-ssc/goldrush",
+      "sha256": "8d8136e69c10ceee97a50b4ffcec8b41cf71d76c255421d00c0c2428f3d9002d"
+    },
+    "kq1": {
+      "path": "sierra-ssc/kingsquest1",
+      "sha256": "e8df49902f70ca31ea0db05b5e7833f62fece52e785dcad6b20fef5f7796cb72"
+    },
+    "kq2": {
+      "path": "sierra-ssc/kingsquest2",
+      "sha256": "270b372cffcf844ca40a0a314ac183f2177d1e7a10124de3fe4819bf92026e02"
+    },
+    "kq3": {
+      "path": "sierra-ssc/kingsquest3",
+      "sha256": "e48a441a2b084eedb8b9aeeb2d45577b6d15bfdee264771d97cad9308cb462cd"
+    },
+    "kq4": {
+      "path": "sierra-ssc/kingsquest4",
+      "sha256": "0dad58901966ca35f774f00fddae9fe6cc5e2a2b82613ca398325f0d5389e7b7"
+    },
+    "lsl1": {
+      "path": "sierra-ssc/leisuresuitlarry",
+      "sha256": "5dbc82665122ba3e06acc0c4c28307550cdeddd87ecfc8915b257e5a153ff74c"
+    },
+    "mh1": {
+      "path": "sierra-ssc/manhunter1",
+      "sha256": "12754be7425df0601c383f2affed14fe6d39b5584074bb42706a961f77e1e3f4"
+    },
+    "mh2": {
+      "path": "sierra-ssc/manhunter2",
+      "sha256": "1e4a64eda923960c44ba5b6120a7f15c1244dca6640fda23cffe729ff67dbfd7"
+    },
+    "mg": {
+      "path": "sierra-ssc/mothergoose",
+      "sha256": "56a5593ec7dc602ddea5333c01e1240cee5b01564e6d982e99b0a3bf825813c4"
+    },
+    "pq1": {
+      "path": "sierra-ssc/policequest1",
+      "sha256": "4bb4009f65ad1b7079cbba8a4896b46cc1cc48dda33aa62e2c19746be36affa7"
+    },
+    "sq1": {
+      "path": "sierra-ssc/spacequest1",
+      "sha256": "bf947178af7f36c28804cbb8e9ec76ae98937fcc11c6a5b90a89de3090cc3db8"
+    },
+    "sq2": {
+      "path": "sierra-ssc/spacequest2",
+      "sha256": "b6037169ff88eb8910698d5a056b82064e0e0b2629a800b0ea2ef15c3f86d239"
+    }
+  }
+}

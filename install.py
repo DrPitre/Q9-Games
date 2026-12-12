@@ -33,8 +33,8 @@ def plan(receiver=None, agi=None):
             raise ValueError('Invalid AGI game name or receiver selection')
         name = agi + '.agi'
         data = (GAMES/name).read_bytes()
-        if len(data)>0x100000 or len(data)<96 or not data.startswith(b'Q9AGI2\r\n'):
-            raise ValueError('USB requires a Q9AGI v2 bundle up to 1 MiB')
+        if len(data)>0x200000 or len(data)<96 or not data.startswith(b'Q9AGI2\r\n'):
+            raise ValueError('USB requires a Q9AGI v2 bundle up to 2 MiB')
         files.append(('GAMES/' + name, data))
     elif not receiver:
         for name, digest in json.loads((root/'build/stories.json').read_text()).items():
