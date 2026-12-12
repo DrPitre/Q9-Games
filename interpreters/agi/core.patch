@@ -230,3 +230,59 @@
 -	char* messages_end = ((uint8_t*)message_section) + message_section->messages_end;
 +	char* message_ptr = ((char*)message_section) + 3 + ptr_table_len;
 +	char* messages_end = ((char*)message_section) + message_section->messages_end;
+--- a/state.c
++++ b/state.c
+@@ -12,6 +12,8 @@
+-void free_menu_item(menu_item_t* node) {
+-	if (node->next) {
+-		free_menu_item(node->next);
+-	}
+-	free(node);
+-}
++/* These nodes all live until the next system reset. Q9 has a bounded
++ * number of outstanding memory requests, so avoid one request per key. */
++static union {
++    menu_header_t menu;
++    menu_item_t item;
++    controller_assignment_t key;
++} nodes[256];
++static unsigned used_nodes;
+@@ -19,12 +21,3 @@
+-void free_menu(menu_header_t *node) {
+-	if (node->next) {
+-		free_menu(node->next);
+-	}
+-	free(node);
+-}
+-
+-void free_controller(controller_assignment_t* node) {
+-	if (node->next) {
+-		free_controller(node->next);
+-	}
+-	free(node);
++void *agi_menu_node(void) {
++    if (used_nodes == sizeof nodes / sizeof nodes[0]) return NULL;
++    return &nodes[used_nodes++];
+@@ -102,3 +95 @@
+-	if (system_state.first_menu) {
+-		free_menu(system_state.first_menu);
+-	}
++    used_nodes = 0;
+@@ -110,3 +100,0 @@
+-	if (system_state.first_controller_assignment) {
+-		free_controller(system_state.first_controller_assignment);
+-	}
+--- a/commands/menu_io.c
++++ b/commands/menu_io.c
+@@ -7,0 +8,2 @@
++
++extern void *agi_menu_node(void);
+@@ -31 +33 @@
+-	controller_assignment_t* controller_assignment = *system_state.current_controller_assignment = (controller_assignment_t*)malloc(sizeof(controller_assignment_t));
++	controller_assignment_t* controller_assignment = *system_state.current_controller_assignment = (controller_assignment_t*)agi_menu_node();
+@@ -45 +47 @@
+-	menu_header_t* menu = *system_state.current_menu = (menu_header_t*)malloc(sizeof(menu_header_t));
++	menu_header_t* menu = *system_state.current_menu = (menu_header_t*)agi_menu_node();
+@@ -64 +66 @@
+-	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)malloc(sizeof(menu_item_t));
++	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)agi_menu_node();

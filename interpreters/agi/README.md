@@ -50,6 +50,20 @@ Q9AGI2 packages start with the eight bytes `Q9AGI2\r\n` and 22 little-endian
 picdir, viewdir, snddir, object and words.tok, then vol.0 through vol.15.
 The loader seeks to individual resources as needed.
 
+### CoCo volumes
+
+For user-supplied CoCo AGI files with seven-byte headers and matching
+compressed and uncompressed sizes, run the following from Q9-Games.
+
+```sh
+python3 agipack.py --coco kq3 /path/to/kingsquest3
+python3 install.py --agi kq3
+```
+
+Run `agi kq3` on HDMI. The packer rebuilds volume offsets under the ignored
+build directory and leaves the source files intact. Compressed volumes are
+unsupported. No commercial resources are included.
+
 ## Verification
 
 ```sh
@@ -76,5 +90,5 @@ SS.Ready before reading keys and uses Q9's 100 Hz clock. Hardware access
 stays in Q9-OS.
 
 This prototype lacks sound, save/restore, screen shake and some opcodes.
-Commercial game compatibility is unverified. Only load trusted games.
+Testing of commercial games is limited to initial gameplay. Only load trusted games.
 The interpreter executes game bytecode without a sandbox.

@@ -7,7 +7,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from agipack import bundle
+from agipack import bundle, coco_resources
 from games.bayou.demo import resources
 from install import plan
 
@@ -23,6 +23,25 @@ def play(path, error=None, expected=expected):
     else:
         assert p.returncode == 0 and p.stdout.strip() == expected, (p.stdout, p.stderr)
 
+
+# CoCo headers repeat the resource length. Rebuild offsets across directories
+# and retain aliases without duplicating resources.
+first = b'\x12\x34\x00\x03\x00\x03\x00abc'
+second = b'\x12\x34\x00\x02\x00\x02\x00xy'
+zero = bytes(3)
+source = {'logdir': zero + b'\xff'*3, 'viewdir': len(first).to_bytes(3, 'big') + zero,
+          'vol.0': first + second}
+normalized = coco_resources(source)
+assert normalized['vol.0'] == first[:5]+b'abc'+second[:5]+b'xy'
+assert normalized['viewdir'] == bytes([0, 0, 8])+zero
+assert source['vol.0'] == first+second and source['logdir'] == normalized['logdir']
+for bad in (first[:-1], first[:5]+b'\x01\x00abc'+second, b''):
+    try:
+        coco_resources({**source, 'vol.0': bad})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('accepted invalid CoCo volume')
 
 dept = root/'build/DD/GAMES/dept.agi'
 play(dept, expected='AGI frames=131 x=98 score=0 checksum=2506402717')
