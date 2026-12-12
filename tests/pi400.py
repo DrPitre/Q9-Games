@@ -42,6 +42,12 @@ with ZipFile(build/'pi400-sierra.zip') as archive:
         assert crc24(module) == CRC_RESIDUE
         assert module == (build/'DD/CMDS/cgfx').read_bytes()
         assert not any(path.endswith(('.a', '.h', '.o')) for path in index)
+    assert ('CMDS/walk' in index) == ('SYS/walk.ike' in index) == (b'echo walk ' in archive.read('CMDS/games'))
+    if 'CMDS/walk' in index:
+        from games.walk.upstream import HASHES
+        assert index['SYS/walk.ike'] == HASHES['sys/walk.ike']
+        assert crc24(archive.read('CMDS/walk')) == CRC_RESIDUE
+        assert len(archive.read('SYS/walk.ike')) == 32*(2+512)
     script = archive.read('CMDS/allgames')
     assert script.endswith(b'\r') and b'\n' not in script
     assert {'CMDS/iniz', 'CMDS/deiniz'} <= index.keys()

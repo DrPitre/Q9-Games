@@ -44,6 +44,39 @@ or press Alt-S to overlap the running windows. Alt-M restores the mosaic.
 Click a pane or use Ctrl-Left and Ctrl-Right to change focus. Alt-Enter
 toggles full screen and Alt-F1 returns focus to the shell.
 
+## Walk 1.2
+
+Run `walk` in the current window or `walk <>>>/w4 &` in a separate pane.
+Click the pane for keyboard control. Use `m` or `h` to walk, `t` to talk,
+`r` or `l` to tap, `w` to wave and `b` to bloat. Any other
+key exits. Run `walk demo` for one automatic sequence.
+
+Build with the same CGFX checkout described below and a Q9-OS build with
+native I/O ABI 22. The SD receiver must accept SYS/walk.ike. Update an
+older receiver once with `python3 install.py --receiver-only /path/to/pi-build`.
+
+```sh
+python3 build.py --walk
+python3 pi400.py --sierra --cgfx --walk
+python3 tests/walk_hardware.py /dev/cu.usbmodemQ9PI4001
+```
+
+The last command tests eight concurrent copies on a freshly booted Pi with
+Walk installed. It uses the serial shell, temporarily occupies /w2 through
+/w9 and checks that the original GP allocation returns after killing them.
+
+[Walk 1.2](https://github.com/nitros9project/nitros9-games/tree/896d2cdb5a273f51cfc6fb9dfd0dc8032cee1f8e/walk)
+and its artwork are copyright 1992 James Delaney. The build uses the same
+nitros9-games revision as the Sierra catalog. Set NITROS9_GAMES_ROOT to
+use a local checkout. It verifies both C sources and the icon file by
+SHA-256. Only the generated command and original icon file go on the SD
+card. The original terms and notices still apply.
+
+The Q9 adapter supplies the window, input, clock, caption drawing and
+frame pacing. It keeps the original movement routines, gestures, phrases
+and palette. Each active Walk window uses 32 packed Type 8 GP buffers in
+one temporary group. `gplist` displays them as Packed.
+
 ## CGFX landscape
 
 Add `--cgfx` to the Pi 400 build to include an animated lake at sunset.

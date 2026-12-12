@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parent
 os.chdir(root)
 args = argparse.ArgumentParser()
 target = args.add_mutually_exclusive_group()
+target.add_argument('--walk', action='store_true', help='build Walk 1.2 with its original icons')
 target.add_argument('--cgfx', action='store_true', help='build the indexed CGFX landscape demo')
 target.add_argument('--demo', action='store_true', help='build the Pi window demo launcher')
 target.add_argument('--agi', action='store_true', help='build the AGI v2 interpreter and free games')
@@ -43,7 +44,14 @@ kernel = Path(os.getenv('Q9_OS_ROOT','../Q9-OS')).resolve()/'kernel/kernel_arm64
 command = 'agi' if opts.agi else 'zmachine'
 sources = ['interpreters/zmachine/zmachine.c']
 extra = []
-if opts.cgfx:
+if opts.walk:
+    if opts.host or opts.games is not None:
+        args.error('--walk builds the native Q9 command only')
+    from games.walk.upstream import prepare
+    command = 'walk'
+    sources = ['games/walk/q9.c']
+    extra = ['-I'+str(prepare(out))]
+elif opts.cgfx:
     if opts.host or opts.games is not None:
         args.error('--cgfx builds the Q9 graphics demo only')
     command = 'cgfx'
@@ -92,7 +100,7 @@ flags += ['--target=aarch64-none-elf','-mcpu=cortex-a72','-ffreestanding','-fno-
           f'-DQ9A_TOOL_NAME="{command}"','-I'+str(tools/'arm64/include'),
           '-I'+str(tools/'common/include'),'-I'+str(kernel)]
 libraries = []
-if opts.cgfx:
+if opts.cgfx or opts.walk:
     from demo.cgfx import build
     cgfx = build(out, kernel, tools, cc)
     extra += ['-I'+str(cgfx/'include'), '-Wall', '-Wextra', '-Werror']
@@ -115,6 +123,6 @@ dest = out/'DD/CMDS'/command
 dest.parent.mkdir(parents=True,exist_ok=True)
 dest.write_bytes(module)
 dest.chmod(0o755)
-if not opts.agi and not opts.demo and not opts.cgfx:
+if not opts.agi and not opts.demo and not opts.cgfx and not opts.walk:
     stage(names)
 print(f'{dest}: {len(module)} bytes')

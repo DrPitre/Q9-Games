@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-REVISION = '2c1ed7a7eac53b152a8efae079dbb8fd032b4b35'
+REVISION = 'f53d18fdef6e4eff1de0f687bbbec142704e8822'
 
 
 def build(out, kernel, tools, cc):
