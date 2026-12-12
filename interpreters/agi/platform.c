@@ -5,6 +5,7 @@
 #include <string.h>
 #include "state.h"
 #include "heap.h"
+#include "synth.h"
 #include "input_queue.h"
 #include "platform_support.h"
 #include "font8x8_basic.h"
@@ -227,8 +228,10 @@ static void poll_keys(void)
     }
 #endif
 }
+void audio_poll(void);
 void check_key(void)
 {
+    audio_poll();
     present();
     delay();
     poll_keys();
@@ -249,14 +252,84 @@ void agi_shake_screen(uint8_t times)
     (void)times;
     present();
 }
-void agi_play_sound(uint8_t *p)
+static struct agi_synth synth;
+#ifdef __Q9_ARM64__
+static int audio_path = -1;
+static int draining;
+#endif
+
+static void sound_finished(void)
 {
-    (void)p;
     if (state.sound_flag >= 0)
         state.flags[state.sound_flag] = true;
     state.sound_flag = -1;
+    synth.data = NULL;
 }
-void agi_stop_sound(void) {}
+void agi_stop_sound(void)
+{
+#ifdef __Q9_ARM64__
+    if (audio_path >= 0)
+        q9call(Q9A_I_SETSTT, audio_path, Q9A_SS_SND_CLEAR);
+    draining = 0;
+#endif
+    synth.data = NULL;
+}
+
+void audio_poll(void)
+{
+#ifdef __Q9_ARM64__
+    if (audio_path < 0 || (!synth.data && !draining)) return;
+    if (!state.flags[FLAG_9_SOUND_ENABLED]) {
+        agi_stop_sound();
+        sound_finished();
+        return;
+    }
+    int pending = q9call(Q9A_I_GETSTT, audio_path, Q9A_SS_SND_PENDING).value;
+    if (pending < 0) { draining = 0; sound_finished(); return; }
+    if (draining) {
+        if (!pending) { draining = 0; sound_finished(); }
+        return;
+    }
+    int16_t block[AGI_TICK_SAMPLES];
+    while (pending < (int)(3 * sizeof block)) {
+        if (!agi_synth_tick(&synth,block,state.variables[VAR_23_SOUND_VOLUME])) {
+            draining = 1;
+            break;
+        }
+        if (call3(Q9A_I_WRITE,audio_path,(uintptr_t)block,sizeof block).value != sizeof block) {
+            sound_finished();
+            break;
+        }
+        pending += sizeof block;
+    }
+#endif
+}
+
+void agi_play_sound(uint8_t *p)
+{
+    agi_stop_sound();
+#ifdef __Q9_ARM64__
+    if ((!test_mode || demo_mode) && p && state.flags[FLAG_9_SOUND_ENABLED]) {
+        unsigned i = 0;
+        while (i < 256 && heap_data.loaded_sounds[i].buffer != p) ++i;
+        if (i < 256 && agi_synth_start(&synth,p,heap_data.loaded_sounds[i].size)) {
+            if (audio_path < 0) {
+                audio_path = q9call(Q9A_I_OPEN,(uintptr_t)"/snd",2).value;
+                if (audio_path >= 0 &&
+                    call3(Q9A_I_SETSTT,audio_path,Q9A_SS_SND_FORMAT,
+                          Q9A_SND_FORMAT(AGI_SAMPLE_RATE,1)).value < 0) {
+                    q9call(Q9A_I_CLOSE,audio_path,0);
+                    audio_path = -1;
+                }
+            }
+            if (audio_path >= 0) { audio_poll(); return; }
+        }
+    }
+#else
+    (void)p;
+#endif
+    sound_finished();
+}
 void *agi_save_data_open(const char *mode)
 {
     (void)mode;
@@ -310,6 +383,7 @@ int main(int argc, char **argv)
     uint32_t start = millis();
     unsigned cycle = 0;
     for (;;) {
+        audio_poll();
         unsigned pause = 0;
         if (demo_mode) {
             if (cycle >= 6) pause = demo_key(cycle - 6, gallery);

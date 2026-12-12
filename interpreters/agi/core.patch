@@ -286,3 +286,13 @@
 @@ -64 +66 @@
 -	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)malloc(sizeof(menu_item_t));
 +	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)agi_menu_node();
+--- a/commands/sound.c
++++ b/commands/sound.c
+@@ -16,0 +17 @@
++    stop_sound();
+--- a/heap.c
++++ b/heap.c
+@@ -0,0 +1 @@
++extern void agi_stop_sound(void);
+@@ -49,0 +51 @@
++    agi_stop_sound();

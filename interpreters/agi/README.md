@@ -89,6 +89,21 @@ rectangles into writes of up to 4096 bytes and presents the frame. It polls
 SS.Ready before reading keys and uses Q9's 100 Hz clock. Hardware access
 stays in Q9-OS.
 
-This prototype lacks sound, save/restore, screen shake and some opcodes.
+## Sound
+
+When a game requests sound, the interpreter synthesizes the three AGI tone
+voices and the noise voice at 24 kHz and queues mono PCM on Q9's `/snd`.
+It honors the sound-enable flag and game volume. Games can still run
+silently on older bootfiles without the device. Run `play` on a sound-enabled
+Pi 400 to check HDMI0 independently of the interpreter.
+
+Run the synthesis checks from Q9-Games with
+
+```sh
+cc -Wall -Wextra -Werror -fsanitize=address,undefined tests/synth.c interpreters/agi/synth.c -o build/synth-test
+build/synth-test
+```
+
+This prototype lacks save/restore, screen shake and some opcodes.
 Testing of commercial games is limited to initial gameplay. Only load trusted games.
 The interpreter executes game bytecode without a sandbox.
