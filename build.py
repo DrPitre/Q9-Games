@@ -107,7 +107,7 @@ flags += ['--target=aarch64-none-elf','-mcpu=cortex-a72','-ffreestanding','-fno-
           '-mgeneral-regs-only','-mstrict-align','-ffixed-x28','-D__Q9_ARM64__=1',
           f'-DQ9A_TOOL_NAME="{command}"','-I'+str(tools/'arm64/include'),
           '-I'+str(tools/'common/include'),'-I'+str(kernel),
-          '-I'+str(kernel.parents[1]/'native'),'-I'+str(kernel.parents[2]/'lib/q9rt/native')]
+          '-I'+str(kernel.parents[2]/'include'),'-I'+str(kernel.parents[1]/'native'),'-I'+str(kernel.parents[2]/'lib/q9rt/native')]
 libraries = []
 if opts.cgfx or opts.walk or opts.solitaire:
     from demo.cgfx import build
