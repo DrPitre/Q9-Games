@@ -13,13 +13,13 @@ kernel = Path(os.getenv('Q9_OS_ROOT', root.parent/'Q9-OS'))/'kernel/ports/arm64'
 sys.path[:0] = [str(kernel), str(kernel/'pi400/native')]
 sys.path.insert(0, str(kernel.parents[2] / 'tools'))
 from q9build.module_format import crc24, CRC_RESIDUE
-from install_tool import InstallSerial, usb_port, console_progress, install
+from install_tool import bootstrap, InstallSerial, usb_port, console_progress, install
 
 
 def plan(receiver=None, agi=None):
     if receiver:
-        command = 'usbinstall'
-        module = (receiver/'rootfs/DD/CMDS/usbinstall').read_bytes()
+        command = 'ddsync'
+        module = (receiver/'rootfs/DD/CMDS/ddsync').read_bytes()
     elif agi:
         command = 'agi'
         module = (root/'build/DD/CMDS/agi').read_bytes()
@@ -70,7 +70,7 @@ def main():
     choice.add_argument('--demo', action='store_true', help='install q9demo, both interpreters and games')
     choice.add_argument('--agi', nargs='?', const='bayou', metavar='NAME', help='install AGI and a staged game')
     choice.add_argument('--receiver-only', type=Path, metavar='PI_BUILD',
-                        help='install only the USB receiver from a Pi SD build')
+                        help='upgrade usbinstall v4 to ddsync from a Pi SD build')
     parser.add_argument('--port')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
@@ -80,8 +80,10 @@ def main():
     if not args.dry_run:
         link = InstallSerial(args.port or usb_port())
         try:
-            link.write(b'usbinstall\rHELLO\r')
-            install(link, files, progress=console_progress, hello_sent=True)
+            if args.receiver_only:
+                bootstrap(link, files[0][1])
+            else:
+                install(link, files, progress=console_progress)
         finally:
             link.close()
     if args.demo:

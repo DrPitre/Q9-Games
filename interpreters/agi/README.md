@@ -19,7 +19,7 @@ its SHA-256 before packaging the AGI resources. Include the
 
 Run these commands from Q9-Games with Q9-OS and Q9-Tools alongside it.
 The build uses Python 3, curl, patch, Clang, LLD and llvm-nm. The Pi needs
-a q9boot with WINMAN SS.Ready support and a usbinstall receiver that
+a q9boot with WINMAN SS.Ready support and a ddsync receiver that
 accepts .agi files. See Q9-OS/kernel/ports/arm64/pi400/native/INSTALL.md.
 
 ```sh

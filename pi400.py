@@ -100,9 +100,8 @@ def run():
     if args.install:
         link = InstallSerial(args.port or usb_port())
         try:
-            link.write(b'usbinstall\rHELLO\r')
             install(link, files, (build/'q9pi400.q9u').read_bytes(),
-                    progress=console_progress, hello_sent=True)
+                    progress=console_progress)
         finally:
             link.close()
 

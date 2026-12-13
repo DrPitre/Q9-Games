@@ -25,8 +25,8 @@ The archive contains Q9 files only. Back up any custom startup before
 updating. The script runs at `/dd/startup` and loads assets from `/dd/SYS`.
 
 For live installation, leave the serial shell idle and run
-`python3 pi400.py --sierra --install`. A receiver that predates root
-startup or the 2 MiB AGI limit must first be updated with
+`python3 pi400.py --sierra --install`. For a Pi still running `usbinstall` v4,
+install `ddsync` once with
 `python3 install.py --receiver-only ../Q9-OS/kernel/ports/arm64/build/pi400-distro`
 after the first build. Use `--os-build PATH` with pi400.py to reuse an
 existing Pi SD build. USB checks file contents and skips unchanged files.
@@ -55,7 +55,7 @@ Only the line ending changes to an OS-9 carriage return. The boot procedure
 remains /dd/startup. Run `/dd/scripts/countchocula` in the target window,
 then `display 0c` to clear it with the new background. WINMAN uses separate
 foreground and background text palettes and selects the WildBits text cursor for each theme.
-Older SD receivers need the receiver-only update below before installing
+Pi systems using `usbinstall` v4 need the receiver-only update below before installing
 the distribution.
 
 ## Pyramid Solitaire 1.4
@@ -84,8 +84,8 @@ Click the pane for keyboard control. Use `m` or `h` to walk, `t` to talk,
 key exits. Run `walk demo` for one automatic sequence.
 
 Build with the same CGFX checkout described below and a Q9-OS build with
-native I/O ABI 23. The SD receiver must accept SYS/walk.ike. Update an
-older receiver once with `python3 install.py --receiver-only /path/to/pi-build`.
+native I/O ABI 23. The SD receiver must accept SYS/walk.ike. Upgrade
+`usbinstall` v4 once with `python3 install.py --receiver-only /path/to/pi-build`.
 
 ```sh
 python3 build.py --walk
@@ -219,8 +219,8 @@ The same integrity checks apply.
 ## USB install on a Pi 400
 
 Leave the Q9 serial shell at its prompt and disconnect the Mac terminal app.
-Once per Pi, if the existing protocol 4 receiver only accepts commands,
-upgrade it from a Pi SD build containing GAMES support.
+On a Pi running `usbinstall` v4, install `ddsync` from a current Pi SD build.
+Skip this step if `ddsync` is already installed.
 
 ```sh
 python3 install.py --receiver-only ../Q9-OS/kernel/ports/arm64/build/pi400-windows
