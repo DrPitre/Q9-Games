@@ -41,7 +41,7 @@ if opts.list:
 out = root / 'build'
 out.mkdir(exist_ok=True)
 names = opts.games if opts.games is not None else DEFAULT
-kernel = Path(os.getenv('Q9_OS_ROOT','../Q9-OS')).resolve()/'kernel/kernel_arm64'
+kernel = Path(os.getenv('Q9_OS_ROOT','../Q9-OS')).resolve()/'kernel/ports/arm64'
 command = 'agi' if opts.agi else 'zmachine'
 sources = ['interpreters/zmachine/zmachine.c']
 extra = []
@@ -83,7 +83,7 @@ elif opts.agi:
         sierra.stage(pinned)
     src, sources = prepare(out)
     sources += ['interpreters/agi/platform.c', 'interpreters/agi/resources.c', 'interpreters/agi/synth.c']
-    extra = ['-I'+str(src), '-I'+str(kernel.parents[1]/'driver/video/common'), '-I'+str(kernel.parents[1]/'driver/video/pi400'),
+    extra = ['-I'+str(src), '-I'+str(kernel.parents[2]/'driver/video/common'), '-I'+str(kernel.parents[2]/'driver/video/pi400'),
              '-include','interpreters/agi/compat.h','-Wno-deprecated-non-prototype']
 
 flags = ['-std=gnu11','-O2','-fwrapv']
@@ -106,7 +106,8 @@ flags += ['--target=aarch64-none-elf','-mcpu=cortex-a72','-ffreestanding','-fno-
           '-fno-stack-protector','-fpie','-fvisibility=hidden','-fno-jump-tables',
           '-mgeneral-regs-only','-mstrict-align','-ffixed-x28','-D__Q9_ARM64__=1',
           f'-DQ9A_TOOL_NAME="{command}"','-I'+str(tools/'arm64/include'),
-          '-I'+str(tools/'common/include'),'-I'+str(kernel)]
+          '-I'+str(tools/'common/include'),'-I'+str(kernel),
+          '-I'+str(kernel.parents[1]/'native'),'-I'+str(kernel.parents[2]/'lib/q9rt/native')]
 libraries = []
 if opts.cgfx or opts.walk or opts.solitaire:
     from demo.cgfx import build

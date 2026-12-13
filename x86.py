@@ -3,8 +3,8 @@ import os,sys
 from pathlib import Path
 root=Path(__file__).resolve().parent
 osroot=Path(os.getenv('Q9_OS_ROOT',root.parent/'Q9-OS')).resolve()
-sys.path.insert(0,str(osroot/'cmds/x86'))
-from private import build
+sys.path.insert(0,str(osroot/'tools/image/x86'))
+from private_program import build
 from interpreters.agi.upstream import prepare
 def commands(out,dest):
     build('zmachine',[root/'interpreters/zmachine/zmachine.c'],out,dest)

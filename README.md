@@ -27,7 +27,7 @@ updating. The script runs at `/dd/startup` and loads assets from `/dd/SYS`.
 For live installation, leave the serial shell idle and run
 `python3 pi400.py --sierra --install`. A receiver that predates root
 startup or the 2 MiB AGI limit must first be updated with
-`python3 install.py --receiver-only ../Q9-OS/kernel/kernel_arm64/build/pi400-distro`
+`python3 install.py --receiver-only ../Q9-OS/kernel/ports/arm64/build/pi400-distro`
 after the first build. Use `--os-build PATH` with pi400.py to reuse an
 existing Pi SD build. USB checks file contents and skips unchanged files.
 
@@ -223,7 +223,7 @@ Once per Pi, if the existing protocol 4 receiver only accepts commands,
 upgrade it from a Pi SD build containing GAMES support.
 
 ```sh
-python3 install.py --receiver-only ../Q9-OS/kernel/kernel_arm64/build/pi400-windows
+python3 install.py --receiver-only ../Q9-OS/kernel/ports/arm64/build/pi400-windows
 ```
 
 Once the serial shell returns, install the selected package.
@@ -266,7 +266,7 @@ Q9-OS build prerequisites installed, run from this repository.
 
 ```sh
 python3 build.py
-Q9A_BOARD=virt Q9A_BOOT_SOURCE=memory sh ../Q9-OS/kernel/kernel_arm64/build.sh "$PWD/build/virt"
+Q9A_BOARD=virt Q9A_BOOT_SOURCE=memory sh ../Q9-OS/kernel/ports/arm64/build.sh "$PWD/build/virt"
 python3 tests/qemu.py
 ```
 

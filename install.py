@@ -9,9 +9,10 @@ from stories import GAMES, validate
 import sys
 
 root = Path(__file__).resolve().parent
-kernel = Path(os.getenv('Q9_OS_ROOT', root.parent/'Q9-OS'))/'kernel/kernel_arm64'
+kernel = Path(os.getenv('Q9_OS_ROOT', root.parent/'Q9-OS'))/'kernel/ports/arm64'
 sys.path[:0] = [str(kernel), str(kernel/'pi400/native')]
-from module_format import crc24, CRC_RESIDUE
+sys.path.insert(0, str(kernel.parents[2] / 'tools'))
+from q9build.module_format import crc24, CRC_RESIDUE
 from install_tool import InstallSerial, usb_port, console_progress, install
 
 

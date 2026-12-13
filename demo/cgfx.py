@@ -19,7 +19,12 @@ def build(out, kernel, tools, cc):
             'git', '-C', checkout, 'archive', REVISION, 'cgfx/portable',
             'cgfx/q9', 'cgfx/include/cgfx.h', 'c3/cgfx_names.json'])
         subprocess.run(['tar', '-x', '-C', tmp], input=archive, check=True)
+        # The pinned makefile accepts one port directory. Supply the shared
+        # native headers separately for its Q9 runtime adapter.
+        includes = [kernel.parents[2]/'lib/q9rt/native', kernel.parents[1]/'native']
+        env = os.environ.copy()
+        env['CPATH'] = os.pathsep.join([*(str(p) for p in includes), *filter(None, [env.get('CPATH')])])
         subprocess.run(['make', '-s', '-C', Path(tmp)/'cgfx/q9', 'all',
                         f'OUT={dest}', f'KERNEL={kernel}', f'TOOLS={tools}/arm64/include',
-                        f'Q9_CC={cc}'], check=True)
+                        f'Q9_CC={cc}'], check=True, env=env)
     return dest
