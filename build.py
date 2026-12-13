@@ -83,7 +83,7 @@ elif opts.agi:
         sierra.stage(pinned)
     src, sources = prepare(out)
     sources += ['interpreters/agi/platform.c', 'interpreters/agi/resources.c', 'interpreters/agi/synth.c']
-    extra = ['-I'+str(src), '-I'+str(kernel.parents[1]/'driver/video/pi400'),
+    extra = ['-I'+str(src), '-I'+str(kernel.parents[1]/'driver/video/common'), '-I'+str(kernel.parents[1]/'driver/video/pi400'),
              '-include','interpreters/agi/compat.h','-Wno-deprecated-non-prototype']
 
 flags = ['-std=gnu11','-O2','-fwrapv']

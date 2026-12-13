@@ -4,9 +4,11 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdarg.h>
-#ifdef __Q9_ARM64__
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
 #include <modes.h>
-#include "abi.h"
+#define call demo_call
+#include "programs/user.h"
+#undef call
 static char *copy_name(const char *name)
 {
     size_t len = strlen(name) + 1;
@@ -28,13 +30,8 @@ static char line[256];
 
 static unsigned width(void)
 {
-#ifdef __Q9_ARM64__
-    register uint64_t path __asm__("x0") = 1;
-    register uint64_t code __asm__("x1") = Q9A_SS_WSIZE;
-    register uint64_t arg __asm__("x2") = 0;
-    register uint64_t size __asm__("x3") = 0;
-    register uint64_t op __asm__("x8") = Q9A_I_GETSTT;
-    __asm__ volatile("svc #0" : "+r"(path), "+r"(code), "+r"(arg), "+r"(size) : "r"(op) : "memory","cc");
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+    int64_t path=demo_call(Q9A_I_GETSTT,1,Q9A_SS_WSIZE).value;
     unsigned w = path & 65535;
     if ((int64_t)path > 0 && w >= 12 && w <= sizeof line) return w;
 #endif
@@ -43,7 +40,7 @@ static unsigned width(void)
 
 static void flush_line(unsigned count, int newline)
 {
-#ifdef __Q9_ARM64__
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
     /* The first byte of the next word can follow a soft wrap. */
     char next = line[count];
     if (newline) line[count] = 13;
@@ -88,7 +85,7 @@ static void fail(const char *fmt, ...)
     va_start(ap, fmt);
     vfprintf(stderr, fmt, ap);
     va_end(ap);
-#ifdef __Q9_ARM64__
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
     fputs("\r", stderr);
 #else
     fputs("\n", stderr);
@@ -149,7 +146,7 @@ static void opcode_read(void)
         if (demo_story) {
             if (!demo_read(input)) { vm.quit = 1; return; }
         } else {
-#ifdef __Q9_ARM64__
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
             u_int32 n = sizeof input - 1;
             error_code e = _os_readln(0, input, &n);
             if (e && e != 211) fail("input error %u", e);
@@ -260,7 +257,7 @@ int main(int argc, char **argv)
     const char *path = argc == 2 ? argv[1] : "beacon";
     char game[64];
     if (!strchr(path, '/') && !strchr(path, '.') && strlen(path) <= 24) {
-#ifdef __Q9_ARM64__
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
         snprintf(game, sizeof game, "/dd/GAMES/%s.z3", path);
 #else
         snprintf(game, sizeof game, "GAMES/%s.z3", path);

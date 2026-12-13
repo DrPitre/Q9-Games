@@ -1,8 +1,5 @@
 /* Feed fixed moves only to the two bundled stories. */
-#ifdef __Q9_ARM64__
-#define call demo_call
-#include "programs/user.h"
-#undef call
+#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
 #define PAUSE(n) demo_call(Q9A_SLEEP, n, 0)
 #else
 #define PAUSE(n) ((void)0)
