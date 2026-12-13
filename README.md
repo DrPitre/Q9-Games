@@ -1,5 +1,19 @@
 # Q9-Games
 
+## Shared game selection
+
+The Pi 400 and Dell builds use [the same package list](game_package.py)
+and [launcher generator](game_scripts.py). The OS manifest supplies the
+shared commands and desktop files. The games menu shows optional programs
+present in each build. `gamestack` selects the last game in the collection.
+
+Run `python3 build.py` and `python3 build.py --agi` to select the four
+default games. Use `python3 build.py --agi --games all` for the full AGI
+collection. These builds write `build/stories.json` and `build/agi.json`.
+Rebuild the PC stage after changing your selection. Files left from earlier
+builds stay out of the menu and launcher. The PC stage links to the selected
+packages and the Pi archive includes their contents.
+
 ## Pi 400 SD distribution
 
 With Q9-OS and Q9-Tools in sibling directories, run the following from

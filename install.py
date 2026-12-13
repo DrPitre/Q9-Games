@@ -2,10 +2,7 @@
 import argparse
 import os
 from pathlib import Path
-import re
-import json
-import hashlib
-from stories import GAMES, validate
+from game_package import FREE_AGI, agi_file, story_files
 import sys
 
 root = Path(__file__).resolve().parent
@@ -29,23 +26,11 @@ def plan(receiver=None, agi=None):
     if not module or len(module) > 0x100000 or crc24(module) != CRC_RESIDUE:
         raise ValueError('invalid module: ' + command)
     files = [('CMDS/' + command, module)]
-    if agi:
-        if receiver or not re.fullmatch('[a-z0-9_-]{1,24}', agi):
-            raise ValueError('Invalid AGI game name or receiver selection')
-        name = agi + '.agi'
-        data = (GAMES/name).read_bytes()
-        if len(data)>0x200000 or len(data)<96 or not data.startswith(b'Q9AGI2\r\n'):
-            raise ValueError('USB requires a Q9AGI v2 bundle up to 2 MiB')
-        files.append(('GAMES/' + name, data))
-    elif not receiver:
-        for name, digest in json.loads((root/'build/stories.json').read_text()).items():
-            if not re.fullmatch(r'[a-z0-9_-]{1,24}\.z3', name):
-                raise ValueError('invalid story filename: ' + name)
-            data = (GAMES/name).read_bytes()
-            validate(name[:-3], data)
-            if hashlib.sha256(data).hexdigest() != digest:
-                raise ValueError('staged story changed: ' + name)
-            files.append(('GAMES/' + name, data))
+    if agi and receiver:
+        raise ValueError('Choose a game or a receiver')
+    if not receiver:
+        sources = [agi_file(agi)] if agi else story_files()
+        files.extend(('GAMES/'+path.name, path.read_bytes()) for path in sources)
     return files
 
 
@@ -53,9 +38,9 @@ def demo_plan():
     files = plan()
     if not {'GAMES/beacon.z3', 'GAMES/raakatu.z3'} <= {p for p, _ in files}:
         raise ValueError('Build both default stories with python3 build.py before installing the demo')
-    for game in ('bayou', 'dept'):
+    for game in FREE_AGI:
         module, package = plan(agi=game)
-        if game == 'bayou':
+        if game == FREE_AGI[0]:
             files.append(module)
         files.append(package)
     launcher = (root/'build/DD/CMDS/q9demo').read_bytes()

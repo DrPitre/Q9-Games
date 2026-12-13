@@ -8,62 +8,43 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from games import sierra
-from game_scripts import allgames
-from wildbits import themes
-from install import CRC_RESIDUE, crc24, demo_plan, kernel, plan, root
+from game_package import INTERPRETERS, package
+from install import CRC_RESIDUE, crc24, kernel, root
 from install_tool import InstallSerial, console_progress, install, plan as os_plan, usb_port
+
+
+sys.path.insert(0, str(kernel.parents[2]/'tools/image/common'))
+from distribution import manifest
 
 
 def assemble(build, include_sierra, include_cgfx=False, include_walk=False, include_solitaire=False):
     files = os_plan(build)
     if [p for p, _ in files[-2:]] != ['q9boot', 'q9pi400.img']:
         raise ValueError('Expected an SD boot build')
-    boot = files[-2:]
-    files = files[:-2] + list(themes()) + demo_plan()
-    if include_sierra:
-        for name, spec in sierra.GAMES.items():
-            path, data = plan(agi=name)[1]
-            if hashlib.sha256(data).hexdigest() != spec['sha256']:
-                raise ValueError('Unexpected Sierra package ' + name)
-            files.append((path, data))
-    files.append(('SCRIPTS/allgames', allgames(files)))
-    menu = ['Q9 for Pi 400', 'allgames   Launch each game in its own window', ' ', 'q9demo     Window and game demo',
-            'wcheck     Text and graphics', 'wlayer     Graphics overlay',
-            'w80        Return to 80 columns', 'play       Audio test', ' ']
+    base, boot = files[:-2], files[-2:]
+    # Older OS builds shipped a fixed 18-game cascade procedure.
+    base = [(name,data) for name,data in base if name!='SCRIPTS/gamestack']
+    apps = [*INTERPRETERS, 'q9demo']
+    extras = []
     if include_cgfx:
-        module = (root/'build/DD/CMDS/cgfx').read_bytes()
-        if not module or crc24(module) != CRC_RESIDUE:
-            raise ValueError('Invalid cgfx module')
-        files.append(('CMDS/cgfx', module))
-        menu.append('cgfx       Animated landscape')
+        apps.append('cgfx')
     if include_walk:
         from games.walk.upstream import HASHES
-        module = (root/'build/DD/CMDS/walk').read_bytes()
         icons = (root/'build/DD/SYS/walk.ike').read_bytes()
-        if not module or crc24(module) != CRC_RESIDUE:
-            raise ValueError('Invalid Walk module')
         if hashlib.sha256(icons).hexdigest() != HASHES['sys/walk.ike']:
             raise ValueError('Unexpected Walk icons')
-        files.extend([('CMDS/walk', module), ('SYS/walk.ike', icons)])
-        menu.append('walk       Walk 1.2 screen saver')
+        extras.append(('SYS/walk.ike', icons))
+        apps.append('walk')
     if include_solitaire:
-        module = (root/'build/DD/CMDS/solitaire').read_bytes()
-        if not module or crc24(module) != CRC_RESIDUE:
-            raise ValueError('Invalid Solitaire module')
-        files.append(('CMDS/solitaire', module))
-        menu.append('solitaire  Pyramid Solitaire')
-    for ext, command in [('.z3', 'zmachine'), ('.agi', 'agi')]:
-        names = sorted(Path(path).stem for path, _ in files if path.endswith(ext))
-        menu.append('Run ' + command + ' followed by a name')
-        for i in range(0, len(names), 7):
-            menu.append('  '.join(names[i:i+7]))
-    files.append(('SCRIPTS/games', ''.join('echo '+line+'\r' for line in menu).encode('ascii')))
-    files.extend(boot)
-    paths = [path.lower() for path, _ in files]
-    if len(set(paths)) != len(paths) or 'startup' not in paths or 'sys/startup' in paths:
-        raise ValueError('Duplicate destination or incorrect startup location')
-    return files
+        apps.append('solitaire')
+    for name in apps:
+        module = (root/'build/DD/CMDS'/name).read_bytes()
+        if not module or crc24(module)!=CRC_RESIDUE:
+            raise ValueError('Invalid module '+name)
+        extras.append(('CMDS/'+name,module))
+    commands = {Path(p).name for p,_ in base+extras if p.startswith('CMDS/')}
+    files = manifest(base, extras, package(commands, include_sierra=include_sierra), boot=boot)
+    return [(path, src.read_bytes() if isinstance(src, Path) else src) for path,src in files.items()]
 
 
 def run():

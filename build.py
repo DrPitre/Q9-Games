@@ -1,5 +1,6 @@
 """Build the host runner or an ARM64 Q9 command using the sibling Q9 trees."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -24,11 +25,12 @@ args.add_argument('--list', action='store_true', help='list available titles')
 opts = args.parse_args()
 if opts.agi:
     from games import sierra
-    titles = ['bayou', 'dept', *sierra.GAMES]
+    from game_package import FREE_AGI
+    titles = [*FREE_AGI, *sierra.GAMES]
     if opts.list:
         print(*titles, sep='\n')
         sys.exit(0)
-    selected = ['bayou','dept'] if opts.games is None else list(dict.fromkeys(opts.games))
+    selected = list(FREE_AGI) if opts.games is None else list(dict.fromkeys(opts.games))
     if selected == ['all']:
         selected = titles
     if set(selected) - set(titles):
@@ -134,4 +136,6 @@ dest.write_bytes(module)
 dest.chmod(0o755)
 if not opts.agi and not opts.demo and not opts.cgfx and not opts.walk and not opts.solitaire:
     stage(names)
+if opts.agi:
+    (out/'agi.json').write_text(json.dumps(selected, indent=2)+'\n')
 print(f'{dest}: {len(module)} bytes')

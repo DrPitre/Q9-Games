@@ -20,3 +20,23 @@ def allgames(files):
               ('Click a game', 'Alt-Enter zoom', 'Ctrl-Left or Right', 'Alt-M overview', 'Alt-F1 shell')]
     lines += ['window /w1 mosaic', 'window /w1 select']
     return ('\r'.join(lines)+'\r').encode('ascii')
+
+
+def menu(commands, entries):
+    """Advertise optional applications only when the profile supplies them."""
+    lines = ['Q9 games', 'allgames   Launch every game in a window',
+             'gamestack  Cascade game windows']
+    for name, description in [('q9demo', 'Window and game demo'), ('cgfx', 'Animated landscape'),
+                              ('walk', 'Walk 1.2 screen saver'), ('solitaire', 'Pyramid Solitaire'),
+                              ('play', 'Audio test')]:
+        if name in commands:
+            lines.append(name.ljust(11)+description)
+    lines.append('Type the interpreter followed by a game name')
+    for extension, interpreter in [('.agi', 'agi'), ('.z3', 'zmachine')]:
+        names = sorted(Path(path).stem for path, _ in entries if path.endswith(extension))
+        if names and interpreter not in commands:
+            raise ValueError('Missing interpreter '+interpreter)
+        for pos in range(0, len(names), 6):
+            lines.append(interpreter.ljust(11)+' '.join(names[pos:pos+6]))
+    lines += ['Window demos   wgrid wstack wdraw wcheck wlayer w80', 'Press Ctrl-Q to leave AGI']
+    return ''.join('echo '+line+'\r' for line in lines).encode('ascii')
