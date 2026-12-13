@@ -15,6 +15,7 @@ from install_tool import InstallSerial, console_progress, install, plan as os_pl
 
 sys.path.insert(0, str(kernel.parents[2]/'tools/image/common'))
 from distribution import manifest
+from verify_distribution import read_archive, verify_collection
 
 
 def assemble(build, include_sierra, include_cgfx=False, include_walk=False, include_solitaire=False):
@@ -74,6 +75,8 @@ def run():
     with ZipFile(dest.with_suffix('.tmp'), 'w', ZIP_DEFLATED) as archive:
         for path, data in files:
             archive.writestr(path, data)
+    options = [name for name in ('cgfx','walk','solitaire') if getattr(args, name)]
+    verify_collection('pi400', read_archive(dest.with_suffix('.tmp')), files, options)
     dest.with_suffix('.tmp').replace(dest)
     dest.with_suffix('.json').write_text(json.dumps(
         {p: hashlib.sha256(data).hexdigest() for p, data in files}, indent=2)+'\n')

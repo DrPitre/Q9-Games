@@ -107,7 +107,7 @@ nm = os.getenv('LLVM_NM') or shutil.which('llvm-nm') or '/opt/homebrew/opt/llvm/
 flags += ['--target=aarch64-none-elf','-mcpu=cortex-a72','-ffreestanding','-fno-builtin',
           '-fno-stack-protector','-fpie','-fvisibility=hidden','-fno-jump-tables',
           '-mgeneral-regs-only','-mstrict-align','-ffixed-x28','-D__Q9_ARM64__=1',
-          f'-DQ9A_TOOL_NAME="{command}"','-I'+str(tools/'arm64/include'),
+          f'-DQ9A_TOOL_NAME="{command}"',
           '-I'+str(tools/'common/include'),'-I'+str(kernel),
           '-I'+str(kernel.parents[2]/'include'),'-I'+str(kernel.parents[1]/'native'),'-I'+str(kernel.parents[2]/'lib/q9rt/native')]
 libraries = []
@@ -119,8 +119,8 @@ if opts.cgfx or opts.walk or opts.solitaire:
 name = out/(command+'-name.S')
 name.write_text(f'.section .rodata.module_name,"a"\n.global q9a_module_name\nq9a_module_name:\n.asciz "{command}"\n')
 objects = []
-for i, path in enumerate([kernel/'programs/start.S', *sources, tools/'arm64/start.c',
-                          tools/'arm64/runtime.c', name]):
+for i, path in enumerate([kernel/'programs/start.S', *sources, tools/'common/native_start.c',
+                          tools/'common/native_runtime.c', name]):
     obj = out/f'{command}-part{i}.o'
     run(cc,*flags,*(extra if path in sources else []),'-c',path,'-o',obj)
     objects.append(obj)

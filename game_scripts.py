@@ -40,3 +40,7 @@ def menu(commands, entries):
             lines.append(interpreter.ljust(11)+' '.join(names[pos:pos+6]))
     lines += ['Window demos   wgrid wstack wdraw wcheck wlayer w80', 'Press Ctrl-Q to leave AGI']
     return ''.join('echo '+line+'\r' for line in lines).encode('ascii')
+
+
+def gamestack(count):
+    return f'window /w1 cascade\rwindow /w{count+1} select\r'.encode('ascii')

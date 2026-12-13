@@ -6,7 +6,7 @@ import re
 from games import sierra
 from stories import GAMES, DEFAULT, validate
 from wildbits import themes
-from game_scripts import allgames, menu
+from game_scripts import allgames, gamestack, menu
 
 FREE_AGI = ('bayou', 'dept')
 INTERPRETERS = ('zmachine', 'agi')
@@ -28,12 +28,15 @@ def agi_file(name):
     if not re.fullmatch(r'[a-z0-9_-]{1,24}', name):
         raise ValueError('Invalid AGI name '+name)
     source = GAMES/(name+'.agi')
-    data = source.read_bytes()
+    validate_agi(name, source.read_bytes())
+    return source
+
+
+def validate_agi(name, data):
     if not 96 <= len(data) <= 0x200000 or not data.startswith(b'Q9AGI2\r\n'):
         raise ValueError('Invalid AGI bundle '+name)
     if name in sierra.GAMES and hashlib.sha256(data).hexdigest()!=sierra.GAMES[name]['sha256']:
         raise ValueError('Unexpected Sierra package '+name)
-    return source
 
 
 def selection(include_sierra=None):
@@ -58,5 +61,5 @@ def package(commands, *, include_sierra=None):
     yield from themes()
     yield from entries
     yield 'SCRIPTS/allgames', allgames(entries)
-    yield 'SCRIPTS/gamestack', f'window /w1 cascade\rwindow /w{len(entries)+1} select\r'.encode('ascii')
+    yield 'SCRIPTS/gamestack', gamestack(len(entries))
     yield 'SCRIPTS/games', menu(commands, entries)

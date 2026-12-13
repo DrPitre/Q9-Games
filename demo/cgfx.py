@@ -25,6 +25,6 @@ def build(out, kernel, tools, cc):
         env = os.environ.copy()
         env['CPATH'] = os.pathsep.join([*(str(p) for p in includes), *filter(None, [env.get('CPATH')])])
         subprocess.run(['make', '-s', '-C', Path(tmp)/'cgfx/q9', 'all',
-                        f'OUT={dest}', f'KERNEL={kernel}', f'TOOLS={tools}/arm64/include',
+                        f'OUT={dest}', f'KERNEL={kernel}', f'TOOLS={tools}/common/include',
                         f'Q9_CC={cc}'], check=True, env=env)
     return dest
