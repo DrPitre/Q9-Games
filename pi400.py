@@ -9,29 +9,10 @@ import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from games import sierra
+from game_scripts import allgames
 from wildbits import themes
 from install import CRC_RESIDUE, crc24, demo_plan, kernel, plan, root
 from install_tool import InstallSerial, console_progress, install, plan as os_plan, usb_port
-
-
-def allgames(files):
-    """Derive the Q9 procedure from this collection, ignoring stale build files."""
-    lines = ['window /w1 mosaic', 'window /w1 title Q9']
-    games = [Path(path) for path, _ in files if path.startswith('GAMES/')]
-    if len(games) > 18:
-        raise ValueError('The overview has space for 18 games')
-    for unit, game in enumerate(games, 2):
-        interpreter = {'.agi': 'agi', '.z3': 'zmachine'}[game.suffix]
-        device = f'/w{unit}' if unit <= 7 else '/w'
-        lines += [f'{interpreter} {game.stem} <>>>{device} &',
-                  f'window /w{unit} title {game.stem}']
-    controls = len(games)+2
-    lines += ['iniz -k w' if controls > 7 else f'iniz -k w{controls}',
-              f'window /w{controls} title Controls', f'display 1b 71 00 0c <>/w{controls}']
-    lines += [f'echo {hint} <>/w{controls}' for hint in
-              ('Click a game', 'Alt-Enter zoom', 'Ctrl-Left or Right', 'Alt-M overview', 'Alt-F1 shell')]
-    lines += ['window /w1 mosaic', 'window /w1 select']
-    return ('\r'.join(lines)+'\r').encode('ascii')
 
 
 def assemble(build, include_sierra, include_cgfx=False, include_walk=False, include_solitaire=False):
