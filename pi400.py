@@ -8,7 +8,7 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from game_package import INTERPRETERS, package
+from game_package import GAME_COMMANDS, package
 from install import CRC_RESIDUE, crc24, kernel, root
 from install_tool import InstallSerial, console_progress, install, plan as os_plan, usb_port
 
@@ -25,7 +25,7 @@ def assemble(build, include_sierra, include_cgfx=False, include_walk=False, incl
     base, boot = files[:-2], files[-2:]
     # Older OS builds shipped a fixed 18-game cascade procedure.
     base = [(name,data) for name,data in base if name!='SCRIPTS/gamestack']
-    apps = [*INTERPRETERS, 'q9demo']
+    apps = [*GAME_COMMANDS, 'q9demo']
     extras = []
     if include_cgfx:
         apps.append('cgfx')
@@ -62,7 +62,7 @@ def run():
     if not args.os_build:
         subprocess.run(['sh', 'build.sh', build], check=True, cwd=kernel,
                        env=dict(os.environ, Q9A_BOARD='pi400', Q9A_BOOT_SOURCE='sd'))
-    for flags in ([], ['--agi'] + (['--games', 'all'] if args.sierra else []), ['--demo']):
+    for flags in ([], ['--agi'] + (['--games', 'all'] if args.sierra else []), ['--demo'], ['--kalah']):
         subprocess.run([sys.executable, 'build.py', *flags], cwd=root, check=True)
     if args.cgfx:
         subprocess.run([sys.executable, 'build.py', '--cgfx'], cwd=root, check=True)

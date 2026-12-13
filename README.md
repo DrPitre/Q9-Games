@@ -14,6 +14,10 @@ Rebuild the PC stage after changing your selection. Files left from earlier
 builds stay out of the menu and launcher. The PC stage links to the selected
 packages and the Pi archive includes their contents.
 
+Run [`kalah`](games/kalah/README.md) for Kalah or Pigeon Plague.
+Both distributions build the same pinned C engine. Run
+`python3 build.py --kalah` to build just that command for ARM64.
+
 ## Pi 400 SD distribution
 
 With Q9-OS and Q9-Tools in sibling directories, run the following from

@@ -7,6 +7,8 @@ sys.path.insert(0,str(osroot/'tools/image/x86'))
 from private_program import build
 from interpreters.agi.upstream import prepare
 def commands(out,dest):
+    from games.kalah.upstream import prepare as kalah
+    build('kalah',[root/'games/kalah/q9.c'],out,dest,[*kalah(out),'-DKALAH_Q9'])
     build('zmachine',[root/'interpreters/zmachine/zmachine.c'],out,dest)
     src,files=prepare(root/'build')
     files.extend([root/'interpreters/agi'/name for name in ['platform.c','resources.c','synth.c']])

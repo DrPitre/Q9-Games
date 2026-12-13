@@ -12,6 +12,7 @@ root = Path(__file__).resolve().parent
 os.chdir(root)
 args = argparse.ArgumentParser()
 target = args.add_mutually_exclusive_group()
+target.add_argument('--kalah', action='store_true', help='build Kalah and Dead-Pan')
 target.add_argument('--solitaire', action='store_true', help='build Pyramid Solitaire from the pinned local sources')
 target.add_argument('--walk', action='store_true', help='build Walk 1.2 with its original icons')
 target.add_argument('--cgfx', action='store_true', help='build the indexed CGFX landscape demo')
@@ -47,7 +48,12 @@ kernel = Path(os.getenv('Q9_OS_ROOT','../Q9-OS')).resolve()/'kernel/ports/arm64'
 command = 'agi' if opts.agi else 'zmachine'
 sources = ['interpreters/zmachine/zmachine.c']
 extra = []
-if opts.solitaire:
+if opts.kalah:
+    from games.kalah.upstream import prepare
+    command = 'kalah'
+    sources = ['games/kalah/q9.c']
+    extra = prepare(out, host=opts.host) + ([] if opts.host else ['-DKALAH_Q9'])
+elif opts.solitaire:
     if opts.host or opts.games is not None:
         args.error('--solitaire builds the native Q9 command only')
     from games.solitaire.upstream import prepare
@@ -134,7 +140,7 @@ dest = out/'DD/CMDS'/command
 dest.parent.mkdir(parents=True,exist_ok=True)
 dest.write_bytes(module)
 dest.chmod(0o755)
-if not opts.agi and not opts.demo and not opts.cgfx and not opts.walk and not opts.solitaire:
+if not opts.kalah and not opts.agi and not opts.demo and not opts.cgfx and not opts.walk and not opts.solitaire:
     stage(names)
 if opts.agi:
     (out/'agi.json').write_text(json.dumps(selected, indent=2)+'\n')

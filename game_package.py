@@ -9,7 +9,7 @@ from wildbits import themes
 from game_scripts import allgames, gamestack, menu
 
 FREE_AGI = ('bayou', 'dept')
-INTERPRETERS = ('zmachine', 'agi')
+GAME_COMMANDS = ('zmachine', 'agi', 'kalah')
 
 
 def story_files():

@@ -24,11 +24,11 @@ def allgames(files):
 
 def menu(commands, entries):
     """Advertise optional applications only when the profile supplies them."""
-    lines = ['Q9 games', 'allgames   Launch every game in a window',
+    lines = ['Q9 games', 'allgames   Launch AGI and Z-machine games',
              'gamestack  Cascade game windows']
     for name, description in [('q9demo', 'Window and game demo'), ('cgfx', 'Animated landscape'),
                               ('walk', 'Walk 1.2 screen saver'), ('solitaire', 'Pyramid Solitaire'),
-                              ('play', 'Audio test')]:
+                              ('kalah', 'Kalah or Pigeon Plague'), ('play', 'Audio test')]:
         if name in commands:
             lines.append(name.ljust(11)+description)
     lines.append('Type the interpreter followed by a game name')
