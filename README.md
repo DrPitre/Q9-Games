@@ -1,5 +1,19 @@
 # Q9-Games
 
+Q9-Games brings text adventures, graphical adventures and classic OS-9
+games to Q9 on the Raspberry Pi 400 and x86 PCs. It includes two original
+games, [Beacon](games/beacon/beacon.inf) and [Bayou Crossing](games/bayou/demo.py).
+
+Build alongside [Q9-OS](https://github.com/Q9-Forge/Q9-OS) and
+[Q9-Tools](https://github.com/Q9-Forge/Q9-Tools). The build retrieves
+additional interpreters, game sources and assets from pinned revisions.
+
+## Licensing
+
+The [MIT license](LICENSE) covers Boisy Gene Pitre’s original contributions.
+Third-party code and game assets retain their own terms. See
+[Third-party notices](THIRD_PARTY.md) before sharing a built collection.
+
 ## Shared game selection
 
 The Pi 400 and Dell builds use [the same package list](game_package.py)
