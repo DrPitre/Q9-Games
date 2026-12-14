@@ -9,7 +9,7 @@ import tempfile
 import time
 
 root = Path(__file__).resolve().parents[1]
-kernel = Path(os.getenv('Q9_OS_ROOT',root.parent/'Q9-OS'))/'kernel/kernel_arm64'
+kernel = Path(os.getenv('Q9_OS_ROOT',root.parent/'Q9-OS'))/'kernel/ports/arm64'
 build = Path(os.getenv('Q9A_TEST_BUILD_DIR',root/'build/virt'))
 server = os.getenv('Q9A_DRIVEWIRE_SERVER','drivewire-server')
 with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,317 @@
+--- a/interpreter.c
++++ b/interpreter.c
+@@ -214,0 +215 @@
++	if (!message_no || !heap_data.loaded_logics[logic_no].buffer) return "";
+@@ -218,0 +220 @@
++	if (message_no >= message_section[0]) return "";
+@@ -227,0 +230,2 @@
++	if (state.pc >= heap_data.loaded_logics[state.current_logic].size - 2U)
++		panic("Invalid logic offset");
+@@ -420,0 +425 @@
++	unsigned budget = 100000;
+@@ -421,0 +427 @@
++		if (!--budget) panic("Logic cycle limit");
+@@ -478 +484 @@
+-					else {
++					else if (system_state.input_pos < sizeof(system_state.input_buffer)-1) {
+--- a/commands/control_flow.c
++++ b/commands/control_flow.c
+@@ -13,0 +14 @@
++	if (state.stack_ptr >= AGI_CALLSTACK_DEPTH) panic("Logic stack full");
+--- a/commands/picture.c
++++ b/commands/picture.c
+@@ -41,0 +42 @@
++	if(x>=160 || y>=168) return;
+@@ -58 +59 @@
+-		int e2 = err << 1;
++		int e2 = err * 2;
+@@ -76 +77,2 @@
+-	if (!vis_enabled && !pri_enabled) return;
++	if (startX>=160 || startY>=168 || (!vis_enabled && !pri_enabled)) return;
++	if (!vis_enabled && pri_color == pic_pri_get(startX, startY)) return;
+@@ -123,0 +125,6 @@
++static uint8_t picture_byte(unsigned n, unsigned size, uint8_t *p) {
++	if(n >= size) panic("Truncated picture");
++	return p[n];
++}
++#define PEEK_BYTE() picture_byte(i, heap_data.loaded_pics[pic_no].size, buffer)
++#define NEXT_BYTE() picture_byte(i++, heap_data.loaded_pics[pic_no].size, buffer)
+@@ -139 +146 @@
+-		uint8_t value = buffer[i++];
++		uint8_t value = NEXT_BYTE();
+@@ -143 +150 @@
+-				vis_color = buffer[i++];
++				vis_color = NEXT_BYTE();
+@@ -150 +157 @@
+-				pri_color = buffer[i++];
++				pri_color = NEXT_BYTE();
+@@ -157,2 +164,2 @@
+-				uint8_t x1 = buffer[i++];
+-				uint8_t y1 = buffer[i++];
++				uint8_t x1 = NEXT_BYTE();
++				uint8_t y1 = NEXT_BYTE();
+@@ -161 +168 @@
+-					uint8_t y2 = buffer[i];
++					uint8_t y2 = PEEK_BYTE();
+@@ -167 +174 @@
+-					uint8_t x2 = buffer[i];
++					uint8_t x2 = PEEK_BYTE();
+@@ -178,2 +185,2 @@
+-				uint8_t x1 = buffer[i++];
+-				uint8_t y1 = buffer[i++];
++				uint8_t x1 = NEXT_BYTE();
++				uint8_t y1 = NEXT_BYTE();
+@@ -182 +189 @@
+-					uint8_t x2 = buffer[i];
++					uint8_t x2 = PEEK_BYTE();
+@@ -188 +195 @@
+-					uint8_t y2 = buffer[i];
++					uint8_t y2 = PEEK_BYTE();
+@@ -199,2 +206,2 @@
+-				uint8_t x1 = buffer[i++];
+-				uint8_t y1 = buffer[i++];
++				uint8_t x1 = NEXT_BYTE();
++				uint8_t y1 = NEXT_BYTE();
+@@ -203 +210 @@
+-					uint8_t x2 = buffer[i];
++					uint8_t x2 = PEEK_BYTE();
+@@ -207 +214 @@
+-					uint8_t y2 = buffer[i++];
++					uint8_t y2 = NEXT_BYTE();
+@@ -217,2 +224,2 @@
+-				uint8_t x1 = buffer[i++];
+-				uint8_t y1 = buffer[i++];
++				uint8_t x1 = NEXT_BYTE();
++				uint8_t y1 = NEXT_BYTE();
+@@ -222 +229 @@
+-					uint8_t xd = buffer[i];
++					uint8_t xd = PEEK_BYTE();
+@@ -246 +253 @@
+-					uint8_t x = buffer[i];
++					uint8_t x = PEEK_BYTE();
+@@ -250 +257 @@
+-					uint8_t y = buffer[i++];
++					uint8_t y = NEXT_BYTE();
+@@ -257,2 +264,2 @@
+-				while (buffer[i] < 0xF0) {
+-					pen_style = buffer[i];
++				while (PEEK_BYTE() < 0xF0) {
++					pen_style = PEEK_BYTE();
+@@ -265 +272 @@
+-				while (buffer[i] < 0xF0) {
++				while (PEEK_BYTE() < 0xF0) {
+@@ -268 +275 @@
+-						texture_number = buffer[i++];
++						texture_number = NEXT_BYTE();
+@@ -270,2 +277,2 @@
+-					uint8_t x = buffer[i++];
+-					uint8_t y = buffer[i++];
++					uint8_t x = NEXT_BYTE();
++					uint8_t y = NEXT_BYTE();
+--- a/commands/math.c
++++ b/commands/math.c
+@@ -107 +107 @@
+-	state.variables[var] = rand() % (num2 - num) + num;
++	state.variables[var] = num2 > num ? rand() % (num2 - num + 1) + num : num;
+--- a/commands/string.c
++++ b/commands/string.c
+@@ -19 +19 @@
+-	strcpy(state.strings[str], message);
++	if (str < 12) snprintf(state.strings[str], 40, "%s", message);
+--- a/heap.c
++++ b/heap.c
+@@ -76,0 +77,2 @@
++	if (!heap_data.script_entries || heap_data.script_entry_pos >= heap_data.script_size)
++		panic("Script buffer full");
+--- a/heap.h
++++ b/heap.h
+@@ -31 +31 @@
+-	uint16_be_t word_indices[25];
++	uint16_be_t word_indices[26];
+--- a/text_parser.c
++++ b/text_parser.c
+@@ -14,0 +15 @@
++	extern size_t agi_words_size;
+@@ -18,0 +20 @@
++		if (first_letter_index < 0) return false;
+@@ -25,0 +28 @@
++		if (first_letter_index >= 25) { next_word_offset = agi_words_size; break; }
+@@ -30,0 +34 @@
++	if (next_word_offset > agi_words_size || first_word_offset >= next_word_offset) return false;
+@@ -39,0 +44 @@
++			if (prev_word_len >= 40 || word_entry + 2 >= next_word_entry) return false;
+@@ -52 +57 @@
+-			if (word_num > 0) { // Skip anyword
++			if (word_num > 0 && system_state.num_parsed_word_groups < 20) { // Skip anyword
+@@ -92 +97 @@
+-				strcpy(c, c + 1);
++				memmove(c, c + 1, strlen(c));
+@@ -102,4 +107,2 @@
+-	c--;
+-	while (*c == ' ') {
+-		*c = 0;
+-		c--;
++	while (c > system_state.input_buffer && c[-1] == ' ') {
++		*--c = 0;
+@@ -112 +115 @@
+-	int word_i = 0;
++	int word_i = 1;
+--- a/text_display.c
++++ b/text_display.c
+@@ -11,0 +12,8 @@
++static void number_text(char *out, int width, unsigned value) {
++    char digits[8];
++    unsigned count = 0;
++    do { digits[count++] = '0' + value%10; value /= 10; } while(value);
++    while ((int)count < width && count < 7) digits[count++] = '0';
++    while (count) *out++ = digits[--count];
++    *out = 0;
++}
+@@ -65 +73 @@
+-				sprintf(buf, "%0*d", pad, state.variables[num_buffer]);
++				number_text(buf, pad, state.variables[num_buffer]);
+@@ -133,0 +142,2 @@
++static char dialog[600];
++static unsigned nesting;
+@@ -136 +146,2 @@
+-	char* last_space = dest;
++	if (++nesting>16) panic("Message nesting limit");
++	char* last_space = NULL;
+@@ -137,0 +149 @@
++		if (dest>=dialog+sizeof dialog-1) panic("Message too long");
+@@ -204,0 +217 @@
++							source++;
+@@ -207,2 +220,2 @@
+-						char num_str[4];
+-						sprintf(num_str, "%0*d", num_width, state.variables[var_no]);
++						char num_str[8];
++						number_text(num_str, num_width, state.variables[var_no]);
+@@ -238,0 +252 @@
++	--nesting;
+@@ -243 +257 @@
+-	static char dest[600];
++	char *dest = dialog;
+@@ -248 +262 @@
+-	max_width = width;
++	max_width = width>0 && width<39 ? width : 38;
+--- a/commands/display.c
++++ b/commands/display.c
+@@ -143 +143 @@
+-		sprintf(line, "Score:%d of %d\0", state.variables[VAR_3_SCORE], state.variables[VAR_7_MAX_SCORE]);
++		snprintf(line, sizeof line, "Score:%d of %d", state.variables[VAR_3_SCORE], state.variables[VAR_7_MAX_SCORE]);
+@@ -147 +147 @@
+-		sprintf(line, "Sound:%s\0", state.flags[FLAG_9_SOUND_ENABLED] ? "on" : "off");
++		snprintf(line, sizeof line, "Sound:%s", state.flags[FLAG_9_SOUND_ENABLED] ? "on" : "off");
+--- a/commands/inventory_item.c
++++ b/commands/inventory_item.c
+@@ -52 +52 @@
+-	inventory_msg_pos += sprintf(inventory_msg_pos, "You are carrying:\n\n");
++	inventory_msg_pos += snprintf(inventory_msg_pos, sizeof inventory, "You are carrying:\n\n");
+@@ -60 +60,4 @@
+-			inventory_msg_pos += sprintf(inventory_msg_pos, num_objects_carrying % 2 == 0 ? "%s      " : "%s\n", ITEM_NAME(i));
++			size_t room = sizeof inventory - (size_t)(inventory_msg_pos-inventory);
++			int n = snprintf(inventory_msg_pos, room, num_objects_carrying % 2 == 0 ? "%s      " : "%s\n", ITEM_NAME(i));
++			if(n<0 || (size_t)n>=room) break;
++			inventory_msg_pos += n;
+@@ -66 +69 @@
+-		sprintf(inventory_msg_pos, "Nothing");
++		strcpy(inventory_msg_pos, "Nothing");
+--- a/commands/object_view.c
++++ b/commands/object_view.c
+@@ -14,0 +15,6 @@
++static unsigned priority_base = 48;
++void set_pri_base(uint8_t base) {
++    if (base >= 168) panic("Bad priority base");
++    priority_base = base;
++}
++
+@@ -16,3 +22,3 @@
+-	uint8_t priority = y / 12 + 1;
+-	if (priority < 4)
+-		priority = 4;
++	if (y < priority_base) return 4;
++	unsigned band = (168 - priority_base) * 168 / 10;
++	unsigned priority = 5 + (y - priority_base) * 168 / band;
+@@ -216 +216 @@
+-							if (obj->end_of_loop_flag > -1) {
++							if (obj->end_of_loop_flag != 255) {
+@@ -233 +233 @@
+-							if (obj->end_of_loop_flag > -1) {
++							if (obj->end_of_loop_flag != 255) {
+--- a/decryption.c
++++ b/decryption.c
+@@ -20,2 +20,2 @@
+-	char* message_ptr = ((uint8_t*)message_section) + 3 + ptr_table_len;
+-	char* messages_end = ((uint8_t*)message_section) + message_section->messages_end;
++	char* message_ptr = ((char*)message_section) + 3 + ptr_table_len;
++	char* messages_end = ((char*)message_section) + message_section->messages_end;
+--- a/state.c
++++ b/state.c
+@@ -12,6 +12,8 @@
+-void free_menu_item(menu_item_t* node) {
+-	if (node->next) {
+-		free_menu_item(node->next);
+-	}
+-	free(node);
+-}
++/* These nodes all live until the next system reset. Q9 has a bounded
++ * number of outstanding memory requests, so avoid one request per key. */
++static union {
++    menu_header_t menu;
++    menu_item_t item;
++    controller_assignment_t key;
++} nodes[256];
++static unsigned used_nodes;
+@@ -19,12 +21,3 @@
+-void free_menu(menu_header_t *node) {
+-	if (node->next) {
+-		free_menu(node->next);
+-	}
+-	free(node);
+-}
+-
+-void free_controller(controller_assignment_t* node) {
+-	if (node->next) {
+-		free_controller(node->next);
+-	}
+-	free(node);
++void *agi_menu_node(void) {
++    if (used_nodes == sizeof nodes / sizeof nodes[0]) return NULL;
++    return &nodes[used_nodes++];
+@@ -102,3 +95 @@
+-	if (system_state.first_menu) {
+-		free_menu(system_state.first_menu);
+-	}
++    used_nodes = 0;
+@@ -110,3 +100,0 @@
+-	if (system_state.first_controller_assignment) {
+-		free_controller(system_state.first_controller_assignment);
+-	}
+--- a/commands/menu_io.c
++++ b/commands/menu_io.c
+@@ -7,0 +8,2 @@
++
++extern void *agi_menu_node(void);
+@@ -31 +33 @@
+-	controller_assignment_t* controller_assignment = *system_state.current_controller_assignment = (controller_assignment_t*)malloc(sizeof(controller_assignment_t));
++	controller_assignment_t* controller_assignment = *system_state.current_controller_assignment = (controller_assignment_t*)agi_menu_node();
+@@ -45 +47 @@
+-	menu_header_t* menu = *system_state.current_menu = (menu_header_t*)malloc(sizeof(menu_header_t));
++	menu_header_t* menu = *system_state.current_menu = (menu_header_t*)agi_menu_node();
+@@ -64 +66 @@
+-	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)malloc(sizeof(menu_item_t));
++	menu_item_t* menu_item = *system_state.current_menu_item = (menu_item_t*)agi_menu_node();
+--- a/commands/sound.c
++++ b/commands/sound.c
+@@ -16,0 +17 @@
++    stop_sound();
+--- a/heap.c
++++ b/heap.c
+@@ -0,0 +1 @@
++extern void agi_stop_sound(void);
+@@ -49,0 +51 @@
++    agi_stop_sound();
+--- a/actions.h
++++ b/actions.h
+@@ -4,0 +5 @@
++void set_pri_base(uint8_t base);
