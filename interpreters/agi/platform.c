@@ -9,7 +9,8 @@
 #include "input_queue.h"
 #include "platform_support.h"
 #include "font8x8_basic.h"
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#include "../target.h"
+#if Q9_GAME_TARGET
 #define call q9call
 #include "programs/user.h"
 #undef call
@@ -22,7 +23,7 @@ static uint8_t image[200][320], priority[168][160];
 static unsigned left = 320, top = 200, right, bottom;
 static int test_mode, demo_mode;
 static unsigned frames;
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
 static int input, output = 1, graphics;
 static unsigned seed = 1;
 int rand(void)
@@ -70,7 +71,7 @@ static void begin(void)
         for (int b = 0; b < 8; b++)
             font_data[i] |= ((row >> b) & 1) << (7 - b);
     }
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     if (test_mode && !demo_mode) {
         input = output = q9call(Q9A_I_OPEN, (uintptr_t)"/w1", 3).value;
     }
@@ -138,7 +139,7 @@ static void present(void)
 {
     if (!right)
         return;
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     unsigned w = right - left;
     uint8_t block[4096] = {27, 0x79, left >> 8, left, 0, w >> 8, w, 0};
     for (unsigned y = top; y < bottom;) {
@@ -215,7 +216,7 @@ static void key(int c)
 }
 static void poll_keys(void)
 {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     key(-1);
     while (queue_pos < QUEUE_LEN - 1 && !state.enter_pressed) {
         int n = q9call(Q9A_I_GETSTT, input, Q9A_SS_READY).value;
@@ -253,7 +254,7 @@ void agi_shake_screen(uint8_t times)
     present();
 }
 static struct agi_synth synth;
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
 static int audio_path = -1;
 static int draining;
 #endif
@@ -267,7 +268,7 @@ static void sound_finished(void)
 }
 void agi_stop_sound(void)
 {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     if (audio_path >= 0)
         q9call(Q9A_I_SETSTT, audio_path, Q9A_SS_SND_CLEAR);
     draining = 0;
@@ -277,7 +278,7 @@ void agi_stop_sound(void)
 
 void audio_poll(void)
 {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     if (audio_path < 0 || (!synth.data && !draining)) return;
     if (!state.flags[FLAG_9_SOUND_ENABLED]) {
         agi_stop_sound();
@@ -308,7 +309,7 @@ void audio_poll(void)
 void agi_play_sound(uint8_t *p)
 {
     agi_stop_sound();
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     if ((!test_mode || demo_mode) && p && state.flags[FLAG_9_SOUND_ENABLED]) {
         unsigned i = 0;
         while (i < 256 && heap_data.loaded_sounds[i].buffer != p) ++i;
@@ -365,14 +366,14 @@ int main(int argc, char **argv)
     if (!strchr(game, '/')) {
         if (strlen(game) > 24)
             panic("Game name too long");
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
         snprintf(path, sizeof path, "/dd/GAMES/%s.agi", game);
 #else
         snprintf(path, sizeof path, "GAMES/%s.agi", game);
 #endif
         game = path;
     }
-#if !defined(__Q9_ARM64__) && !defined(__Q9_X86__)
+#if !Q9_GAME_TARGET
     if (!test_mode)
         panic("Use --test with a game path on the host");
 #endif
@@ -414,7 +415,7 @@ int main(int argc, char **argv)
                 /* WINMAN retains this frame until the director changes modes. */
                 return state.variables[3] == (gallery ? 10 : 1) ? 0 : 1;
             }
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
             q9call(Q9A_SLEEP, pause ? pause : 5, 0);
 #else
             (void)pause;
@@ -428,7 +429,7 @@ int main(int argc, char **argv)
                 sum = sum * 33 + ((uint8_t *)image)[i];
             printf("AGI frames=%u x=%d score=%u checksum=%u\r", frames, state.objects[0].x,
                    state.variables[3], sum);
-#if !defined(__Q9_ARM64__) && !defined(__Q9_X86__)
+#if !Q9_GAME_TARGET
             FILE *raw = fopen("build/agi.raw", "wb");
             if (raw) {
                 fwrite(image, 1, sizeof image, raw);

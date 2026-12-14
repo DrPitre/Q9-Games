@@ -1,7 +1,7 @@
 # Q9-Games
 
 Q9-Games brings text adventures, graphical adventures and classic OS-9
-games to Q9 on the Raspberry Pi 400 and x86 PCs. It includes two original
+games to Q9 on the Raspberry Pi Zero, Pi 400 and x86 PCs. It includes two original
 games, [Beacon](games/beacon/beacon.inf) and [Bayou Crossing](games/bayou/demo.py).
 
 Build alongside [Q9-OS](https://github.com/Q9-Forge/Q9-OS) and
@@ -31,6 +31,32 @@ packages and the Pi archive includes their contents.
 Run [`kalah`](games/kalah/README.md) for Kalah or Pigeon Plague.
 Both distributions build the same pinned C engine. Run
 `python3 build.py --kalah` to build just that command for ARM64.
+
+## Original Pi Zero and Zero W
+
+Build the ARM32 SD distribution in Q9-OS first. From Q9-Games run
+
+```sh
+python3 build.py
+python3 build.py --agi
+python3 zero.py
+python3 tests/zero.py
+```
+
+The first two commands select the games. Skip them to reuse an existing
+verified selection. The ARM32 builder uses the same pinned sources and
+launchers as the PC. Its `build/zero/DD` directory links to the selected
+resources, private ARM32 commands and shared procedures. Copy the contents
+with links dereferenced into the Zero's logical /dd. On a shared card built
+with `Q9_DD_SUBDIR=ZERO` this is the ZERO directory. Keep the Pi 400 files
+in the partition root. Use `Q9_ARM32_OUT=build/shared` for the test when
+using the shared-card build.
+
+The test uses QEMU and mtools with a disposable FAT32 image. It saves and
+restores Beacon across two boots, checks both FATs and runs Raaka-Tu,
+Kalah and Bayou Crossing. A writable build is required. At the shell run
+`games` to list the selection, `allgames` for the overview or `gamestack`
+to cascade open games. The Zero has no sound driver yet.
 
 ## Pi 400 SD distribution
 

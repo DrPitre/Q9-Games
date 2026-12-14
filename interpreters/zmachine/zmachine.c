@@ -4,7 +4,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdarg.h>
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#include "../target.h"
+#if Q9_GAME_TARGET
 #include <modes.h>
 #define call demo_call
 #include "programs/user.h"
@@ -30,7 +31,7 @@ static char line[256];
 
 static unsigned width(void)
 {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     int64_t path=demo_call(Q9A_I_GETSTT,1,Q9A_SS_WSIZE).value;
     unsigned w = path & 65535;
     if ((int64_t)path > 0 && w >= 12 && w <= sizeof line) return w;
@@ -40,7 +41,7 @@ static unsigned width(void)
 
 static void flush_line(unsigned count, int newline)
 {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     /* The first byte of the next word can follow a soft wrap. */
     char next = line[count];
     if (newline) line[count] = 13;
@@ -85,7 +86,7 @@ static void fail(const char *fmt, ...)
     va_start(ap, fmt);
     vfprintf(stderr, fmt, ap);
     va_end(ap);
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
     fputs("\r", stderr);
 #else
     fputs("\n", stderr);
@@ -128,7 +129,7 @@ static void loadStory(const char *path)
         entries + 3 + data[entries] * word(data+entries+1) > size)
         fail("invalid dictionary");
     story_id = fingerprint(data, size);
-    snprintf(save_name, sizeof save_name, "z%08x.sav", story_id);
+    snprintf(save_name, sizeof save_name, "z%08x.sav", (unsigned)story_id);
     data[1] &= ~32u;
     initStory(path, data, size);
 }
@@ -146,7 +147,7 @@ static void opcode_read(void)
         if (demo_story) {
             if (!demo_read(input)) { vm.quit = 1; return; }
         } else {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
             u_int32 n = sizeof input - 1;
             error_code e = _os_readln(0, input, &n);
             if (e && e != 211) fail("input error %u", e);
@@ -257,7 +258,7 @@ int main(int argc, char **argv)
     const char *path = argc == 2 ? argv[1] : "beacon";
     char game[64];
     if (!strchr(path, '/') && !strchr(path, '.') && strlen(path) <= 24) {
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#if Q9_GAME_TARGET
         snprintf(game, sizeof game, "/dd/GAMES/%s.z3", path);
 #else
         snprintf(game, sizeof game, "GAMES/%s.z3", path);
