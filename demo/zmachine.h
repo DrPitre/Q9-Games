@@ -1,5 +1,6 @@
 /* Feed fixed moves only to the two bundled stories. */
-#if defined(__Q9_ARM64__) || defined(__Q9_X86__)
+#include "../interpreters/target.h"
+#if Q9_GAME_TARGET
 #define PAUSE(n) demo_call(Q9A_SLEEP, n, 0)
 #else
 #define PAUSE(n) ((void)0)
